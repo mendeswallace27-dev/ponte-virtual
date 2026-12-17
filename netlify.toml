@@ -1,0 +1,11 @@
+[build]
+  publish = "public"
+
+# A Rede social, o Desabafe Aqui e o Assistente agora rodam no próprio
+# servidor do site (netlify/server), em /ponte-api/*. O antigo redirecionamento
+# de /api/* apontava para este mesmo site e fazia todas as chamadas falharem.
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

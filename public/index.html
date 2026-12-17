@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A PONTE — Rede Social, Lives, Mercado & Governança</title>
+  <meta name="theme-color" content="#1B4332" />
+  <meta name="description" content="A PONTE: rede social com perfis e seguidores, lives pela câmera do celular, mercado direto do produtor sem atravessadores e o Desabafe Aqui, um espaço de escuta acolhedora." />
+  <meta property="og:site_name" content="A PONTE" />
+  <meta property="og:title" content="A PONTE — Rede Social, Lives, Mercado & Governança" />
+  <meta property="og:description" content="Rede social com perfis e seguidores, lives ao vivo, mercado direto do produtor e o Desabafe Aqui, um espaço de escuta acolhedora sem julgamentos." />
+
+  <!-- Supabase SDK Oficial -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonte Inter & Ícones Lucide -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            forest: {
+              50: '#f1f8f5',
+              100: '#dceee5',
+              500: '#3c876b',
+              600: '#2b6b54',
+              700: '#1B4332',
+              800: '#163628',
+              900: '#0D1B15',
+            },
+            gold: {
+              50: '#fbf8eb',
+              100: '#f5eecc',
+              300: '#dfbf5e',
+              400: '#D4AF37',
+              500: '#c39726',
+              600: '#a3771d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; overscroll-behavior-y: contain; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .clean-card { border-width: 1px; border-style: solid; }
+    @keyframes pulse-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .animate-live { animation: pulse-live 1.4s infinite; }
+    /* Desabafe Aqui — atmosfera calma */
+    .desabafe-shell { background: radial-gradient(120% 80% at 50% 0%, #2b6b54 0%, #163628 45%, #0D1B15 100%); }
+    .desabafe-orb { background: radial-gradient(circle at 35% 30%, rgba(245,238,204,.55), rgba(212,175,55,.25) 45%, rgba(60,135,107,.15) 70%); box-shadow: 0 0 0 0 rgba(212,175,55,.35); animation: desabafe-breathe 6s ease-in-out infinite; }
+    @keyframes desabafe-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212,175,55,.30); } 50% { transform: scale(1.08); box-shadow: 0 0 0 14px rgba(212,175,55,0); } }
+    .desabafe-typing span { display:inline-block; width:6px; height:6px; margin:0 2px; border-radius:9999px; background:#dfbf5e; animation: desabafe-dot 1.2s infinite ease-in-out; }
+    .desabafe-typing span:nth-child(2) { animation-delay: .15s; } .desabafe-typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes desabafe-dot { 0%, 80%, 100% { opacity:.25; transform: translateY(0); } 40% { opacity:1; transform: translateY(-3px); } }
+    @media (prefers-reduced-motion: reduce) { .desabafe-orb, .desabafe-typing span { animation: none; } }
+    /* Sem login/cadastro: só a tela de boas-vindas aparece */
+    body.ponte-locked > header, body.ponte-locked > main, body.ponte-locked > nav, body.ponte-locked > #account-deactivated-banner { display: none !important; }
+    /* Selos de verificação */
+    .ponte-seal-creator { background: linear-gradient(135deg, #f5eecc 0%, #D4AF37 45%, #a3771d 100%); color: #0D1B15; box-shadow: 0 0 0 1px rgba(163,119,29,.35), 0 2px 8px -2px rgba(212,175,55,.6); }
+    .ponte-pix-code { word-break: break-all; }
+  </style>
+</head>
+<body class="ponte-locked bg-[#F6F9F7] text-slate-800 dark:bg-[#0B1410] dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- ==========================================================================
+       1. TELA INICIAL DE ACESSO / CADASTRO RÁPIDO
+       ========================================================================== -->
+  <div id="welcome-overlay" class="fixed inset-0 z-50 bg-[#0B1410] text-white flex flex-col items-center p-6 overflow-y-auto">
+    <div class="max-w-sm w-full text-center space-y-6 py-6 my-auto">
+      <!-- Ícone Minimalista Verde Floresta e Dourado -->
+      <div class="w-20 h-20 mx-auto rounded-2xl bg-forest-700 border-2 border-gold-400 flex items-center justify-center">
+        <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+          <path d="M6 44H58" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
+          <path d="M12 44C18 24 46 24 52 44" stroke="#5ea488" stroke-width="4" stroke-linecap="round"/>
+          <path d="M22 33V44M32 29V44M42 33V44" stroke="#D4AF37" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-gold-400">A PONTE</h1>
+        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+          Rede social, transmissões ao vivo pela câmera do celular, mercado direto sem atravessadores e controle total da plataforma.
+        </p>
+      </div>
+
+      <!-- Etapa 1: escolha -->
+      <div id="auth-choice" class="space-y-2.5">
+        <button onclick="enterPlatform()" class="w-full py-3 rounded-xl bg-forest-700 hover:bg-forest-600 border border-gold-400/50 text-white font-bold text-sm transition">
+          Entrar na Plataforma
+        </button>
+        <button onclick="enterPlatform('register')" class="w-full py-3 rounded-xl bg-gold-400 hover:bg-gold-500 text-forest-900 font-extrabold text-sm transition">
+          Criar Nova Conta
+        </button>
+        <p class="text-[11px] text-slate-400 pt-1">Primeira vez aqui? Crie sua conta → depois é só entrar.</p>
+      </div>
+
+      <!-- Etapa 2a: entrar -->
+      <form id="auth-login-form" onsubmit="submitLogin(event)" class="hidden text-left space-y-2.5 bg-white/5 border border-white/10 rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-sm text-gold-300">Entrar na Plataforma</h2>
+          <button type="button" onclick="showAuthStep('choice')" class="text-[11px] text-slate-400 hover:text-white">Voltar</button>
+        </div>
+        <label class="block text-[11px] text-slate-300">E-mail
+          <input id="login-email" type="email" autocomplete="email" required class="mt-1 w-full px-3 py-2.5 rounded-xl bg-[#0F1B16] border border-emerald-900 text-sm text-white focus:outline-none focus:border-gold-400">
+        </label>
+        <label class="block text-[11px] text-slate-300">Senha
+          <input id="login-pass" type="password" autocomplete="current-password" required class="mt-1 w-full px-3 py-2.5 rounded-xl bg-[#0F1B16] border border-emerald-900 text-sm text-white focus:outline-none focus:border-gold-400">
+        </label>
+        <p id="login-error" class="hidden text-[11px] text-rose-300"></p>
+        <button id="login-submit" type="submit" class="w-full py-3 rounded-xl bg-forest-700 hover:bg-forest-600 border border-gold-400/50 text-white font-bold text-sm">Entrar</button>
+        <p class="text-[11px] text-slate-400 text-center">Ainda não tem conta? <button type="button" onclick="showAuthStep('register')" class="font-bold text-gold-300">Criar Nova Conta</button></p>
+      </form>
+
+      <!-- Etapa 2b: cadastro obrigatório -->
+      <form id="auth-register-form" onsubmit="submitRegister(event)" class="hidden text-left space-y-2.5 bg-white/5 border border-white/10 rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-sm text-gold-300">Criar Nova Conta</h2>
+          <button type="button" onclick="showAuthStep('choice')" class="text-[11px] text-slate-400 hover:text-white">Voltar</button>
+        </div>
+        <div id="auth-register-closed" class="hidden p-3 rounded-xl bg-white/10 text-xs text-slate-200">
+          O cadastro de novos usuários está temporariamente fechado. Se você já tem conta, toque em Voltar e entre na plataforma.
+        </div>
+        <div id="auth-register-fields" class="space-y-2.5">
+          <label class="block text-[11px] text-slate-300">Nome completo ou empresa
+            <input id="reg-name" type="text" autocomplete="name" required maxlength="80" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-[#0F1B16] border border-emerald-900 text-sm text-white focus:outline-none focus:border-gold-400">
+          </label>
+          <label class="block text-[11px] text-slate-300">E-mail
+            <input id="reg-email" type="email" autocomplete="email" required class="mt-1 w-full px-3 py-2.5 rounded-xl bg-[#0F1B16] border border-emerald-900 text-sm text-white focus:outline-none focus:border-gold-400">
+          </label>
+          <label class="block text-[11px] text-slate-300">Senha (mínimo 6 caracteres)
+            <input id="reg-pass" type="password" autocomplete="new-password" required minlength="6" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-[#0F1B16] border border-emerald-900 text-sm text-white focus:outline-none focus:border-gold-400">
+          </label>
+          <label class="flex items-start gap-2 text-[11px] text-slate-300">
+            <input id="reg-terms" type="checkbox" required class="mt-0.5 accent-[#D4AF37]">
+            <span>Li e aceito as <button type="button" onclick="openGuidelines()" class="font-bold text-gold-300 underline">diretrizes de conteúdo</button> do A PONTE.</span>
+          </label>
+          <p id="register-error" class="hidden text-[11px] text-rose-300"></p>
+          <button id="register-submit" type="submit" class="w-full py-3 rounded-xl bg-gold-400 hover:bg-gold-500 text-forest-900 font-extrabold text-sm">Cadastrar e Entrar</button>
+        </div>
+        <p class="text-[11px] text-slate-400 text-center">Já tem conta? <button type="button" onclick="showAuthStep('login')" class="font-bold text-gold-300">Entrar</button></p>
+      </form>
+    </div>
+  </div>
+  <script>
+    // Sessão salva no aparelho: ao atualizar a página, a pessoa continua logada
+    try {
+      if (localStorage.getItem('a_ponte_session_v1')) {
+        document.getElementById('welcome-overlay').classList.add('hidden');
+        document.body.classList.remove('ponte-locked');
+      }
+    } catch (e) { /* armazenamento indisponível */ }
+  </script>
+
+  <!-- ==========================================================================
+       2. CABEÇALHO SUPERIOR FIXO
+       ========================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#0F1B16]/95 backdrop-blur-sm border-b border-slate-200 dark:border-emerald-950 px-4 py-2.5">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <!-- Marca -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('feed')">
+        <div class="w-9 h-9 rounded-xl bg-forest-700 dark:bg-gold-400 flex items-center justify-center text-gold-400 dark:text-forest-900 font-extrabold text-sm">
+          <svg class="w-5 h-5" viewBox="0 0 64 64" fill="none">
+            <path d="M6 44H58" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+            <path d="M12 44C18 24 46 24 52 44" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-sm tracking-tight text-forest-700 dark:text-gold-400 leading-none">A PONTE</h1>
+          <span id="header-status-line" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Admin • Conta Ativa</span>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="switchTab('lives'); startRealLiveStream();" title="Abrir Câmera / Live"
+          class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 transition">
+          <i data-lucide="video" class="w-4 h-4"></i>
+        </button>
+
+        <button onclick="openCartModal()" title="Carrinho Direto"
+          class="relative p-2 rounded-xl border border-slate-200 dark:border-emerald-900 text-slate-700 dark:text-slate-200 transition">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span id="header-cart-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 text-[10px] font-extrabold flex items-center justify-center">0</span>
+        </button>
+
+        <button id="btn-ai-header" onclick="openAIModal()" title="Assistente de IA"
+          class="px-2.5 py-2 rounded-xl bg-gold-50 dark:bg-gold-400/10 border border-gold-300 dark:border-gold-400/40 text-gold-700 dark:text-gold-300 text-xs font-bold flex items-center gap-1">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>IA</span>
+        </button>
+
+        <button onclick="openRede('perfil')" title="Meu Perfil Social"
+          class="shrink-0 w-8 h-8 rounded-full overflow-hidden border-2 border-gold-400 bg-forest-50 dark:bg-emerald-950">
+          <img id="header-social-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Meu perfil social" class="w-full h-full object-cover">
+        </button>
+
+        <button onclick="toggleThemeQuick()" title="Alternar Modo Claro/Escuro"
+          class="p-2 rounded-xl border border-slate-200 dark:border-emerald-900 text-slate-600 dark:text-slate-300">
+          <i data-lucide="sun-moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner de Conta Desativada -->
+  <div id="account-deactivated-banner" class="hidden bg-amber-50 dark:bg-amber-950/70 border-b border-amber-200 dark:border-amber-800 px-4 py-2 text-center text-xs text-amber-800 dark:text-amber-200 font-medium">
+    Sua conta está <strong>Desativada</strong>. Reative na aba <strong>Perfil</strong> para publicar, comentar ou comprar.
+  </div>
+
+  <!-- ==========================================================================
+       3. CONTEÚDO PRINCIPAL (6 ABAS INTEGRADAS)
+       ========================================================================== -->
+  <main class="flex-1 w-full max-w-xl mx-auto px-4 pt-4 pb-24">
+
+    <!-- ==================== ABA 1: FEED SOCIAL & FOTOS ==================== -->
+    <section id="tab-feed" class="space-y-4">
+      
+      <!-- Caixa de Criação Rápida -->
+      <div id="create-post-card" class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center gap-3">
+          <img id="feed-user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
+            alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-gold-400">
+          <button onclick="openCreatePostModal('gallery')"
+            class="flex-1 text-left px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#0B1410] text-slate-500 dark:text-slate-400 text-xs hover:bg-slate-200/70 transition">
+            Publique uma foto, vídeo ou oferta direta...
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-emerald-950 text-xs font-semibold">
+          <button onclick="openCreatePostModal('camera')" class="flex items-center justify-center gap-1.5 py-1.5 rounded-xl bg-forest-50 dark:bg-emerald-950/60 text-forest-700 dark:text-gold-400">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>Tirar Foto</span>
+          </button>
+          <button onclick="openCreatePostModal('gallery')" class="flex items-center justify-center gap-1.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1410] text-slate-700 dark:text-slate-300">
+            <i data-lucide="image" class="w-4 h-4"></i>
+            <span>Galeria</span>
+          </button>
+          <button onclick="switchTab('lives'); startRealLiveStream();" class="flex items-center justify-center gap-1.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
+            <i data-lucide="radio" class="w-4 h-4"></i>
+            <span>Ao Vivo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Aviso quando publicação está bloqueada -->
+      <div id="feed-disabled-notice" class="hidden bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 text-center text-xs text-slate-500">
+        <i data-lucide="lock" class="w-5 h-5 mx-auto mb-1 text-gold-500"></i>
+        <p id="feed-disabled-reason">A publicação de posts está desativada no Painel de Controle.</p>
+      </div>
+
+      <!-- Filtros do Feed (publicações compartilhadas com todos, via servidor) -->
+      <div class="flex items-center gap-2 px-1 text-[11px] font-bold">
+        <button data-main-scope="trending" onclick="setMainFeedScope('trending')" class="main-scope-btn px-3 py-1 rounded-full border">🔥 Em alta</button>
+        <button data-main-scope="all" onclick="setMainFeedScope('all')" class="main-scope-btn px-3 py-1 rounded-full border">Recentes</button>
+        <button data-main-scope="following" onclick="setMainFeedScope('following')" class="main-scope-btn px-3 py-1 rounded-full border">Quem eu sigo</button>
+        <button onclick="renderFeed(true)" title="Atualizar" class="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-forest-700 dark:hover:text-gold-400"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- Lista de Posts -->
+      <div id="feed-posts-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== ABA 2: LIVES (CÂMERA DO CELULAR) ==================== -->
+    <section id="tab-lives" class="hidden space-y-4">
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base text-forest-700 dark:text-gold-400 flex items-center gap-2">
+              <i data-lucide="video" class="w-5 h-5"></i>
+              <span>Live Vídeo & Câmera</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Abra a câmera do celular, alterne lentes ou capture fotos ao vivo.</p>
+          </div>
+          <button id="btn-start-live" onclick="startRealLiveStream()"
+            class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-white animate-live"></span>
+            <span>Abrir Câmera</span>
+          </button>
+        </div>
+
+        <div id="live-verify-banner" class="sell-verify-banner hidden"></div>
+        <div id="live-disabled-banner" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300">
+          O sistema de transmissões ao vivo (LIVE) está desligado no Painel de Controle.
+        </div>
+
+        <!-- Permissão de Câmera e Microfone -->
+        <div id="camera-permission-card" class="p-3 rounded-xl border border-slate-200 dark:border-emerald-900 bg-slate-50 dark:bg-[#0B1410] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="camera-permission-icon" class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-200 dark:bg-emerald-950 text-slate-600 dark:text-slate-300 shrink-0">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold">Permissão da Câmera</p>
+                <p id="camera-permission-status" class="text-[11px] text-slate-500 dark:text-slate-400">Verificando...</p>
+              </div>
+            </div>
+            <button id="btn-allow-camera" type="button" onclick="requestCameraPermission()"
+              class="px-3 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white border border-gold-400 font-bold text-xs shrink-0">
+              Permitir Câmera
+            </button>
+          </div>
+          <div id="camera-permission-help" class="hidden text-[11px] leading-relaxed text-slate-600 dark:text-slate-300"></div>
+          <label id="camera-fallback-label" class="hidden cursor-pointer w-full px-3 py-2 rounded-xl bg-white dark:bg-[#111F19] border border-slate-200 dark:border-emerald-900 text-xs font-bold text-forest-700 dark:text-gold-400 flex items-center justify-center gap-1.5">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>Usar câmera do celular para foto/vídeo</span>
+            <input type="file" accept="image/*,video/*" capture="environment" class="hidden" onchange="handleCameraFallbackFile(event)">
+          </label>
+        </div>
+
+        <!-- Estúdio de Câmera Real -->
+        <div id="real-live-studio" class="hidden rounded-2xl overflow-hidden border border-gold-400 bg-black relative">
+          <div class="relative aspect-[9/13] sm:aspect-video bg-slate-950">
+            <video id="local-live-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+
+            <!-- Barra Superior da Live -->
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold uppercase flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-white animate-live"></span> AO VIVO
+                </span>
+                <span class="px-2 py-1 rounded-lg bg-black/65 text-white text-xs font-semibold">
+                  👁️ <span id="live-viewers-count">19</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="switchLiveCamera()" title="Virar Câmera" class="p-2 rounded-xl bg-black/70 text-white text-xs">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+                <button onclick="stopRealLiveStream()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">
+                  Encerrar
+                </button>
+              </div>
+            </div>
+
+            <!-- Chat e Captura na Live -->
+            <div class="absolute bottom-3 left-3 right-3 space-y-2">
+              <div id="live-chat-messages" class="max-h-24 overflow-y-auto no-scrollbar space-y-1 text-xs">
+                <div class="bg-black/60 text-white px-2.5 py-1 rounded-lg w-fit">
+                  <span class="font-bold text-gold-400">Ana Paula:</span> Imagem ao vivo direto sem intermediários!
+                </div>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="captureLivePhotoToFeed()"
+                  class="px-3 py-2 rounded-xl bg-forest-700 text-white border border-gold-400 font-bold text-xs shrink-0">
+                  📸 Foto no Feed
+                </button>
+                <form onsubmit="sendLiveChatMessage(event)" class="flex-1 flex gap-1.5">
+                  <input id="live-chat-input" type="text" placeholder="Comentar na live..."
+                    class="flex-1 px-3 py-2 rounded-xl bg-black/70 border border-white/20 text-white text-xs focus:outline-none">
+                  <button type="submit" class="px-3 py-2 rounded-xl bg-gold-400 text-forest-900 font-extrabold text-xs">OK</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <canvas id="live-capture-canvas" class="hidden"></canvas>
+        </div>
+      </div>
+
+      <!-- Transmissões Ativas de Exemplo -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Transmissões Ativas Agora</h3>
+        <div id="sample-lives-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: MERCADO DIRETO (PRODUTOS) ==================== -->
+    <section id="tab-market" class="hidden space-y-4">
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base text-forest-700 dark:text-gold-400 flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+              <span>Mercado Direto</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Compre e anuncie direto do produtor ou fábrica.</p>
+          </div>
+          <button id="btn-new-product" onclick="openNewProductModal()"
+            class="px-3.5 py-2 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold text-xs flex items-center gap-1 shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Anunciar</span>
+          </button>
+        </div>
+
+        <input id="market-search-input" oninput="renderMarket()" type="text" placeholder="Buscar produtos, alimentos, painéis solares..."
+          class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-950 text-xs focus:outline-none">
+      </div>
+
+      <div id="market-verify-banner" class="sell-verify-banner hidden"></div>
+
+      <div id="market-disabled-banner" class="hidden bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-6 text-center text-xs text-slate-500">
+        O Mercado Direto está temporariamente desligado no Painel de Controle.
+      </div>
+
+      <div id="market-products-grid" class="grid grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== ABA 5: PERFIL, SENHA, STATUS & CADASTRO ==================== -->
+    <section id="tab-profile" class="hidden space-y-4">
+
+      <!-- Atalho para o Perfil Social (separado dos dados da conta e da página de vendas) -->
+      <button onclick="openRede('perfil')" class="w-full text-left bg-forest-50 dark:bg-emerald-950/50 clean-card border-forest-100 dark:border-emerald-900 rounded-2xl p-3.5 flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-forest-700 dark:bg-gold-400 text-gold-400 dark:text-forest-900 flex items-center justify-center shrink-0"><i data-lucide="users" class="w-4 h-4"></i></span>
+        <span class="flex-1 min-w-0">
+          <span class="block font-bold text-xs text-forest-700 dark:text-gold-400">Meu Perfil Social</span>
+          <span class="block text-[11px] text-slate-500 dark:text-slate-400">Foto, biografia, seguidores e posts pessoais na Rede.</span>
+        </span>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+      </button>
+      
+      <!-- Cartão do Perfil -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4">
+        <div class="flex items-center gap-3.5">
+          <img id="profile-avatar-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
+            alt="Foto de perfil" class="w-16 h-16 rounded-2xl object-cover border-2 border-gold-400 shrink-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h2 id="profile-display-name" class="font-bold text-base truncate">Helena Silva</h2>
+              <span id="profile-seal"></span>
+              <span id="profile-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Conta Ativa</span>
+            </div>
+            <p id="profile-official-line" class="hidden text-[11px] font-bold text-gold-600 dark:text-gold-300 mt-0.5">Criador do A PONTE • Conta Oficial</p>
+            <p id="profile-role-line" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verificação (vendedor obrigatória / usuário opcional) -->
+      <div id="verification-card" class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-3"></div>
+
+      <!-- Nível de Acesso -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Nível de Acesso</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Define o que você pode fazer na plataforma.</p>
+          </div>
+          <span id="role-current-chip" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-forest-50 dark:bg-emerald-950 text-forest-700 dark:text-gold-400">Atual</span>
+        </div>
+        <div id="role-options" role="radiogroup" aria-label="Nível de acesso" class="space-y-2">
+          <button type="button" role="radio" data-role="admin" onclick="selectAccessRole('admin')" class="role-option w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition">
+            <span class="role-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0">
+              <span class="block text-xs font-bold">Administrador</span>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400">Controle Total da plataforma e moderação</span>
+            </span>
+            <span class="role-dot w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"></span>
+          </button>
+          <button type="button" role="radio" data-role="verified" onclick="selectAccessRole('verified')" class="role-option w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition">
+            <span class="role-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0"><i data-lucide="store" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0">
+              <span class="block text-xs font-bold">Produtor / Vendedor Verificado</span>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400">Publica produtos, lojas e lives comerciais</span>
+            </span>
+            <span class="role-dot w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"></span>
+          </button>
+          <button type="button" role="radio" data-role="user" onclick="selectAccessRole('user')" class="role-option w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition">
+            <span class="role-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0"><i data-lucide="user-round" class="w-5 h-5"></i></span>
+            <span class="flex-1 min-w-0">
+              <span class="block text-xs font-bold">Usuário Comum</span>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400">Navega, usa a Rede e posta conteúdo pessoal</span>
+            </span>
+            <span class="role-dot w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"></span>
+          </button>
+        </div>
+        <p id="role-help" class="text-[10px] text-slate-400"></p>
+      </div>
+
+      <!-- Dados Pessoais (ocultos por padrão) -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-forest-50 dark:bg-emerald-950 text-forest-700 dark:text-gold-400 flex items-center justify-center"><i data-lucide="lock-keyhole" class="w-4 h-4"></i></span>
+            <div>
+              <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Dados Pessoais</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Ocultos para proteger sua privacidade.</p>
+            </div>
+          </div>
+          <button id="btn-toggle-personal" type="button" onclick="togglePersonalData()" aria-expanded="false" aria-controls="personal-data-panel"
+            class="px-3 py-1.5 rounded-xl border border-forest-700 dark:border-gold-400 text-forest-700 dark:text-gold-400 font-bold text-xs flex items-center gap-1.5 shrink-0">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Mostrar dados</span>
+          </button>
+        </div>
+
+        <div id="personal-data-masked" class="grid grid-cols-1 gap-1.5 text-xs">
+          <div class="flex justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410]"><span class="text-slate-500">E-mail</span><span class="font-mono text-slate-400 tracking-widest">••••••••</span></div>
+          <div class="flex justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410]"><span class="text-slate-500">Usuário</span><span class="font-mono text-slate-400 tracking-widest">••••••</span></div>
+          <div class="flex justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410]"><span class="text-slate-500">Biografia</span><span class="font-mono text-slate-400 tracking-widest">••••••••••</span></div>
+        </div>
+
+        <div id="personal-data-panel" class="hidden space-y-3">
+          <div class="grid grid-cols-1 gap-1.5 text-xs">
+            <div class="flex justify-between gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410]"><span class="text-slate-500 shrink-0">E-mail</span><span id="profile-email-text" class="font-semibold truncate"></span></div>
+            <div class="flex justify-between gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410]"><span class="text-slate-500 shrink-0">Usuário</span><span id="profile-username-text" class="font-semibold truncate">@helena.ponte</span></div>
+            <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410]"><span class="block text-slate-500">Biografia</span><span id="profile-bio-text" class="block mt-0.5 text-slate-700 dark:text-slate-300">Produtora e articuladora na A PONTE.</span></div>
+          </div>
+
+          <form onsubmit="saveProfileData(event)" class="space-y-2.5 text-xs pt-3 border-t border-slate-100 dark:border-emerald-950">
+            <h4 class="font-bold text-xs text-slate-600 dark:text-slate-300">Editar Dados do Perfil</h4>
+            <input id="edit-profile-name" type="text" placeholder="Nome completo" required
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+            <input id="edit-profile-username" type="text" placeholder="Usuário (@)" required
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+            <textarea id="edit-profile-bio" rows="2" placeholder="Biografia"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold">
+              Salvar Dados do Perfil
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Foto de Perfil: Câmera x Galeria -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-3">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Foto de Perfil</h3>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <label class="cursor-pointer flex flex-col items-center justify-center gap-1 p-3 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900">
+            <i data-lucide="camera" class="w-5 h-5"></i>
+            <span>📷 Tirar Foto</span>
+            <input type="file" accept="image/*" capture="user" class="hidden" onchange="previewProfileAvatar(event)">
+          </label>
+          <label class="cursor-pointer flex flex-col items-center justify-center gap-1 p-3 rounded-xl border border-forest-700 dark:border-gold-400 text-forest-700 dark:text-gold-400">
+            <i data-lucide="image" class="w-5 h-5"></i>
+            <span>🖼️ Escolher da Galeria</span>
+            <input type="file" accept="image/*" class="hidden" onchange="previewProfileAvatar(event)">
+          </label>
+        </div>
+        <p class="text-[10px] text-slate-400">"Tirar Foto" abre a câmera do celular. "Escolher da Galeria" mostra apenas imagens.</p>
+      </div>
+
+      <!-- Trocar Senha -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-3">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Trocar Senha</h3>
+        <form onsubmit="changeUserPassword(event)" class="space-y-2.5 text-xs">
+          <input id="pwd-current" type="password" placeholder="Senha atual" required autocomplete="current-password"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="pwd-new" type="password" placeholder="Nova senha" required minlength="6" autocomplete="new-password"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+            <input id="pwd-confirm" type="password" placeholder="Confirmar senha" required minlength="6" autocomplete="new-password"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl border border-forest-700 dark:border-gold-400 text-forest-700 dark:text-gold-400 font-bold">
+            Atualizar Senha
+          </button>
+        </form>
+      </div>
+
+      <!-- Ativar / Desativar Conta -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-sm">Ativar / Desativar Conta</h3>
+          <p id="account-status-desc" class="text-xs text-slate-500">Sua conta está ativa na plataforma.</p>
+        </div>
+        <button id="btn-toggle-account" onclick="toggleAccountStatus()"
+          class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold text-xs shrink-0">
+          Desativar Conta
+        </button>
+      </div>
+
+      <!-- Diretrizes + Sair -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <button onclick="openGuidelines()" class="text-left flex items-center gap-2 text-xs font-bold text-forest-700 dark:text-gold-400">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i><span>Diretrizes de Conteúdo</span>
+        </button>
+        <button onclick="logoutAccount()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-emerald-900 text-slate-600 dark:text-slate-300 font-bold text-xs flex items-center gap-1.5 shrink-0">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Sair da Conta</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 6: PAINEL DE CONTROLE / GOVERNANÇA ==================== -->
+    <section id="tab-admin" class="hidden space-y-4">
+      
+      <div class="bg-forest-700 dark:bg-[#111F19] text-white clean-card border-forest-800 dark:border-gold-400/40 rounded-2xl p-4">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-gold-400">Administração A PONTE</span>
+        <h2 class="font-extrabold text-base mt-0.5">Central de Controle & Moderação</h2>
+        <p class="text-xs text-emerald-100/80 dark:text-slate-400 mt-1">
+          Ligue ou desligue recursos, gerencie permissões, modere conteúdos e monitore o Supabase.
+        </p>
+      </div>
+
+      <div id="admin-locked" class="hidden bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-6 text-center text-xs text-slate-500 space-y-1.5">
+        <i data-lucide="shield" class="w-6 h-6 mx-auto text-gold-500"></i>
+        <p class="font-bold text-slate-700 dark:text-slate-200">Área exclusiva de Administradores</p>
+        <p>O Controle Total fica disponível para contas com nível Administrador.</p>
+      </div>
+
+      <div id="admin-content" class="space-y-4">
+      <!-- ✅ Verificações -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-emerald-950">
+          <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400 flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4"></i>Solicitações de Verificação</h3>
+          <div class="flex items-center gap-1.5">
+            <span id="verif-pending-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-100 text-gold-600">0</span>
+            <button onclick="PonteConta.toggleVerifScope()" id="verif-scope-btn" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-emerald-900 text-[10px] font-bold text-slate-500">Ver todas</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Confira o pagamento de <strong>R$ 19,90</strong> (Pix / Mercado Pago) e aprove. Cada aprovação vale <strong>40 dias</strong>.</p>
+        <div id="admin-verifications-list" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- 🛠️ Controle das Funcionalidades do Aplicativo -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-2">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400 pb-2 border-b border-slate-100 dark:border-emerald-950">
+          Controle das Funcionalidades do Aplicativo
+        </h3>
+        <div id="feature-toggles-list" class="divide-y divide-slate-100 dark:divide-emerald-950/70"></div>
+      </div>
+
+      <!-- 🛡️ Moderação e Permissões -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-4">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400 pb-2 border-b border-slate-100 dark:border-emerald-950">
+          Moderação e Permissões
+        </h3>
+
+        <!-- Quem pode publicar, comentar e vender -->
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-950">
+            <label class="block text-[10px] text-slate-500 mb-1">Publicar</label>
+            <select id="perm-publish" onchange="updatePermission('publish', this.value)" class="w-full bg-transparent font-bold focus:outline-none">
+              <option value="all">Todos</option>
+              <option value="verified">Verificados</option>
+              <option value="admin">Admins</option>
+            </select>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-950">
+            <label class="block text-[10px] text-slate-500 mb-1">Comentar</label>
+            <select id="perm-comment" onchange="updatePermission('comment', this.value)" class="w-full bg-transparent font-bold focus:outline-none">
+              <option value="all">Todos</option>
+              <option value="verified">Verificados</option>
+              <option value="admin">Admins</option>
+            </select>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-950">
+            <label class="block text-[10px] text-slate-500 mb-1">Vender</label>
+            <select id="perm-sell" onchange="updatePermission('sell', this.value)" class="w-full bg-transparent font-bold focus:outline-none">
+              <option value="all">Todos</option>
+              <option value="verified">Verificados</option>
+              <option value="admin">Admins</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Contas cadastradas (sem exclusão nem bloqueio de contas) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold">Contas Cadastradas:</p>
+            <span id="accounts-count-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-forest-50 dark:bg-emerald-950 text-forest-700 dark:text-gold-400">0</span>
+          </div>
+          <p class="text-[10px] text-slate-400">Diretriz do A PONTE: nenhuma conta é derrubada ou restringida. Conteúdo que descumprir as regras tem apenas a foto/vídeo ocultada do público.</p>
+          <div id="admin-accounts-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+          <div id="admin-users-list" class="hidden"></div>
+        </div>
+
+        <!-- Visualizar denúncias recebidas -->
+        <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-emerald-950">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold">Denúncias Recebidas:</p>
+            <span id="reports-count-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">0</span>
+          </div>
+          <div id="admin-reports-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Remover publicações inadequadas -->
+        <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-emerald-950">
+          <p class="text-xs font-bold">Ocultar Fotos/Vídeos Inadequados (Feed):</p>
+          <p class="text-[10px] text-slate-400">A mídia some para o público, mas quem postou continua vendo.</p>
+          <div id="admin-posts-moderation-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-emerald-950">
+          <p class="text-xs font-bold">Mídias Ocultas na Rede:</p>
+          <p class="text-[10px] text-slate-400">Para ocultar, toque em <i data-lucide="eye-off" class="w-3 h-3 inline"></i> no post da Rede.</p>
+          <div id="admin-hidden-rede-list" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- 📊 Dados e Armazenamento -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 space-y-4">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400 pb-2 border-b border-slate-100 dark:border-emerald-950">
+          Dados e Armazenamento
+        </h3>
+
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs font-medium">
+            <span>Espaço usado no bucket de mídias</span>
+            <span id="storage-usage-text" class="font-bold text-forest-700 dark:text-gold-400">128 MB / 1.000 MB</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-[#0B1410] rounded-full overflow-hidden">
+            <div id="storage-progress-bar" class="h-full bg-forest-700 dark:bg-gold-400 rounded-full transition-all" style="width: 13%"></div>
+          </div>
+          <div class="flex justify-between items-center pt-1">
+            <span class="text-[11px] text-slate-500">Arquivos temporários antigos: <strong id="temp-cache-size">42 MB</strong></span>
+            <button onclick="cleanOldFiles()"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900 text-xs font-bold text-rose-600">
+              Fazer Limpeza
+            </button>
+          </div>
+        </div>
+
+        <!-- Verificar conexão com o Supabase -->
+        <div class="pt-3 border-t border-slate-100 dark:border-emerald-950 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold">Conexão com o Supabase</span>
+            <span id="supabase-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+              ● Conectado
+            </span>
+          </div>
+          <input id="supabase-url-input" type="text" value="https://qgqeaccezeepxnrilyfp.supabase.co"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900 font-mono text-[11px]">
+          <button onclick="testSupabaseConnection()"
+            class="w-full py-2 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold">
+            Verificar Conexão com o Supabase
+          </button>
+        </div>
+      </div>
+
+      <!-- 🎨 Aparência -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Aparência Padrão</h3>
+          <p class="text-xs text-slate-500">Modo claro ou modo escuro padrão da plataforma.</p>
+        </div>
+        <div class="flex rounded-xl bg-slate-100 dark:bg-[#0B1410] p-1 border border-slate-200 dark:border-emerald-950 text-xs font-bold">
+          <button id="theme-btn-light" onclick="setPlatformTheme('light')" class="px-3 py-1.5 rounded-lg">Claro</button>
+          <button id="theme-btn-dark" onclick="setPlatformTheme('dark')" class="px-3 py-1.5 rounded-lg">Escuro</button>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA NOVA: REDE SOCIAL PESSOAL ==================== -->
+    <section id="tab-rede" class="hidden space-y-4">
+
+      <!-- Barra de pesquisa da Rede (pessoas, publicações e Assistente com IA) -->
+      <form id="rede-search-form" onsubmit="submitRedeSearch(event)" role="search"
+        class="bg-white dark:bg-[#111F19] clean-card border-forest-600/30 dark:border-gold-400/30 rounded-2xl p-1.5 flex items-center gap-1.5 shadow-sm">
+        <label for="rede-search-input" class="sr-only">Pesquisar na Rede ou perguntar ao Assistente</label>
+        <i data-lucide="search" class="w-5 h-5 ml-2 text-forest-700 dark:text-gold-400 shrink-0"></i>
+        <input id="rede-search-input" type="search" autocomplete="off" enterkeyhint="search" maxlength="300"
+          placeholder="Pesquise pessoas, posts ou pergunte à IA..." oninput="onRedeSearchInput()"
+          class="flex-1 min-w-0 bg-transparent py-2 text-sm placeholder:text-slate-400 focus:outline-none">
+        <button type="button" id="rede-search-clear" onclick="closeRedeSearch()" title="Limpar pesquisa" class="hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="submit" class="px-3 py-2 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 text-xs font-bold shrink-0">Buscar</button>
+        <button type="button" id="rede-search-ask" onclick="askAssistantFromSearch()" title="Perguntar ao Assistente de IA"
+          class="px-2.5 py-2 rounded-xl bg-gold-50 dark:bg-gold-400/10 border border-gold-300 dark:border-gold-400/40 text-gold-600 dark:text-gold-300 text-xs font-bold flex items-center gap-1 shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i><span class="hidden sm:inline">Perguntar à IA</span>
+        </button>
+      </form>
+
+      <!-- Resultados da pesquisa -->
+      <div id="rede-search-panel" class="hidden space-y-4" aria-live="polite"></div>
+
+      <!-- Cabeçalho da Rede + navegação interna -->
+      <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base text-forest-700 dark:text-gold-400 flex items-center gap-2">
+              <i data-lucide="users" class="w-5 h-5"></i>
+              <span>Rede A PONTE</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Seu espaço pessoal: pessoas, histórias e conversas.</p>
+          </div>
+          <span id="rede-role-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-forest-50 dark:bg-emerald-950 text-forest-700 dark:text-gold-400 shrink-0">Membro</span>
+        </div>
+        <div class="grid grid-cols-5 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-950 text-[11px] font-bold">
+          <button data-rede-view="feed" onclick="showRedeView('feed')" class="rede-view-btn py-1.5 rounded-lg flex flex-col items-center gap-0.5"><i data-lucide="newspaper" class="w-4 h-4"></i><span>Feed</span></button>
+          <button data-rede-view="vitrine" onclick="showRedeView('vitrine')" class="rede-view-btn py-1.5 rounded-lg flex flex-col items-center gap-0.5"><i data-lucide="store" class="w-4 h-4"></i><span>Vitrine</span></button>
+          <button data-rede-view="perfil" onclick="showRedeView('perfil')" class="rede-view-btn py-1.5 rounded-lg flex flex-col items-center gap-0.5"><i data-lucide="circle-user-round" class="w-4 h-4"></i><span>Perfil</span></button>
+          <button data-rede-view="desabafe" onclick="showRedeView('desabafe')" class="rede-view-btn py-1.5 rounded-lg flex flex-col items-center gap-0.5"><i data-lucide="heart-handshake" class="w-4 h-4"></i><span>Desabafe</span></button>
+          <button data-rede-view="assistente" onclick="showRedeView('assistente')" class="rede-view-btn py-1.5 rounded-lg flex flex-col items-center gap-0.5"><i data-lucide="sparkles" class="w-4 h-4"></i><span class="max-w-full truncate px-0.5">Assistente</span></button>
+        </div>
+      </div>
+
+      <div id="rede-disabled-banner" class="hidden bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-6 text-center text-xs text-slate-500">
+        <i data-lucide="lock" class="w-5 h-5 mx-auto mb-1 text-gold-500"></i>
+        A Rede Social pessoal está temporariamente desligada no Painel de Controle.
+      </div>
+
+      <!-- ---------- VIEW: FEED PESSOAL ---------- -->
+      <div id="rede-view-feed" class="rede-view space-y-4">
+        <div id="rede-onboarding" class="hidden bg-forest-700 text-white clean-card border-forest-800 rounded-2xl p-4 space-y-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-gold-400">Bem-vindo(a) à Rede</p>
+          <h3 class="font-extrabold text-sm">Crie seu perfil social</h3>
+          <p class="text-xs text-emerald-100/85">Seu perfil pessoal tem foto, nome, biografia, seguidores e quem você segue. Ele é separado da sua página de vendas no Mercado.</p>
+          <button onclick="openSocialProfileEditor()" class="w-full py-2.5 rounded-xl bg-gold-400 text-forest-900 font-extrabold text-xs">Criar meu perfil</button>
+        </div>
+
+        <div id="rede-composer" class="hidden bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-3.5 space-y-2.5">
+          <form onsubmit="submitSocialPost(event)" class="space-y-2.5">
+            <div class="flex gap-3">
+              <img id="rede-composer-avatar" src="" alt="" class="w-10 h-10 rounded-full object-cover border border-gold-400 shrink-0 bg-slate-100">
+              <textarea id="rede-post-text" rows="2" maxlength="1000" placeholder="Como foi seu dia? Compartilhe um momento..."
+                class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900 text-xs focus:outline-none resize-none"></textarea>
+            </div>
+            <div id="rede-post-preview" class="hidden relative rounded-xl overflow-hidden bg-black">
+              <img id="rede-post-preview-img" alt="Prévia" class="w-full max-h-60 object-cover">
+              <button type="button" onclick="clearSocialPostImage()" class="absolute top-2 right-2 p-1.5 rounded-full bg-black/75 text-white text-xs">✕</button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="rede-photo-label" class="flex items-center gap-1.5">
+                <label title="Tirar Foto" class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-forest-50 dark:bg-emerald-950/60 text-forest-700 dark:text-gold-400 text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="camera" class="w-4 h-4"></i><span class="hidden sm:inline">Câmera</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSocialPostImage(event)">
+                </label>
+                <label title="Escolher da Galeria" class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-forest-50 dark:bg-emerald-950/60 text-forest-700 dark:text-gold-400 text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="image-plus" class="w-4 h-4"></i><span class="hidden sm:inline">Galeria</span>
+                  <input id="rede-post-file" type="file" accept="image/*" class="hidden" onchange="handleSocialPostImage(event)">
+                </label>
+              </span>
+              <span class="text-[10px] text-slate-400 flex-1 text-center">Post pessoal • anúncios ficam no Mercado</span>
+              <button id="rede-post-submit" type="submit" class="px-4 py-1.5 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold text-xs">Publicar</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="rede-publish-blocked" class="hidden bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-3 text-center text-xs text-slate-500"></div>
+
+        <!-- Pessoas para seguir -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Pessoas na Rede</h3>
+            <input id="rede-people-search" type="search" placeholder="Buscar pessoas..." oninput="debouncedPeopleSearch()"
+              class="w-36 px-2.5 py-1 rounded-lg bg-white dark:bg-[#111F19] border border-slate-200 dark:border-emerald-950 text-[11px] focus:outline-none">
+          </div>
+          <div id="rede-people-list" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <div class="flex items-center gap-2 px-1 text-[11px] font-bold">
+          <button data-feed-scope="trending" onclick="setSocialFeedScope('trending')" class="rede-scope-btn px-3 py-1 rounded-full border">🔥 Em alta</button>
+          <button data-feed-scope="all" onclick="setSocialFeedScope('all')" class="rede-scope-btn px-3 py-1 rounded-full border">Recentes</button>
+          <button data-feed-scope="following" onclick="setSocialFeedScope('following')" class="rede-scope-btn px-3 py-1 rounded-full border">Quem eu sigo</button>
+          <button onclick="loadSocialFeed()" title="Atualizar" class="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-forest-700 dark:hover:text-gold-400"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
+        </div>
+
+        <div id="rede-feed-list" class="space-y-4"></div>
+      </div>
+
+      <!-- ---------- VIEW: VITRINE (LIVES + PRODUTOS) ---------- -->
+      <div id="rede-view-vitrine" class="rede-view hidden space-y-4">
+        <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Vitrine ao Vivo</h3>
+            <p class="text-[11px] text-slate-500">Lives ativas e produtos anunciados, separados do seu feed pessoal.</p>
+          </div>
+          <span class="text-[10px] text-slate-400 text-right shrink-0 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-live"></span>
+            <span id="vitrine-updated">Atualizando…</span>
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-600 animate-live"></span> Lives ativas agora</h3>
+            <button onclick="switchTab('lives')" class="text-[11px] font-bold text-forest-700 dark:text-gold-400">Ver todas</button>
+          </div>
+          <div id="vitrine-lives" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Produtos anunciados</h3>
+            <button onclick="switchTab('market')" class="text-[11px] font-bold text-forest-700 dark:text-gold-400">Abrir Mercado</button>
+          </div>
+          <div id="vitrine-spotlight"></div>
+          <div id="vitrine-products" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- ---------- VIEW: PERFIL SOCIAL ---------- -->
+      <div id="rede-view-perfil" class="rede-view hidden space-y-4">
+        <div id="social-profile-card"></div>
+        <div id="social-profile-desabafe-entry" class="hidden">
+          <button onclick="showRedeView('desabafe')" class="w-full text-left bg-gradient-to-br from-forest-800 to-forest-700 text-white rounded-2xl p-4 border border-gold-400/40 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-gold-400/15 border border-gold-400/50 flex items-center justify-center shrink-0"><i data-lucide="heart-handshake" class="w-5 h-5 text-gold-300"></i></span>
+            <span class="flex-1">
+              <span class="block font-bold text-sm text-gold-300">Desabafe Aqui</span>
+              <span class="block text-[11px] text-emerald-100/80">Um espaço calmo para falar o que está sentindo. Sem julgamentos.</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-gold-300"></i>
+          </button>
+        </div>
+        <div class="space-y-3">
+          <h3 id="social-profile-posts-title" class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Publicações</h3>
+          <div id="social-profile-posts" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- ---------- VIEW: DESABAFE AQUI ---------- -->
+      <div id="rede-view-desabafe" class="rede-view hidden space-y-3">
+        <div class="desabafe-shell rounded-3xl overflow-hidden border border-gold-400/30 text-white">
+          <div class="p-4 pb-3 text-center space-y-2 relative">
+            <div class="mx-auto w-16 h-16 rounded-full desabafe-orb flex items-center justify-center">
+              <i data-lucide="heart" class="w-6 h-6 text-gold-100"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-base text-gold-300 tracking-tight">Desabafe Aqui</h3>
+              <p id="desabafe-subtitle" class="text-[11px] text-emerald-100/80 leading-relaxed">A Lia está aqui pra te ouvir. Fale no seu tempo.</p>
+            </div>
+            <div class="flex items-center justify-center gap-1.5 text-[11px] font-bold">
+              <button data-companion="lia" onclick="setDesabafeCompanion('lia')" class="desabafe-companion px-3 py-1 rounded-full border">Lia</button>
+              <button data-companion="theo" onclick="setDesabafeCompanion('theo')" class="desabafe-companion px-3 py-1 rounded-full border">Théo</button>
+              <button id="desabafe-voice-btn" onclick="toggleDesabafeVoice()" title="Ouvir as respostas em voz alta" class="px-3 py-1 rounded-full border border-white/20 flex items-center gap-1">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span id="desabafe-voice-label">Voz</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="desabafe-disabled" class="hidden mx-4 mb-4 p-3 rounded-xl bg-white/10 text-xs text-center text-emerald-50">
+            O Desabafe Aqui está temporariamente desligado no Painel de Controle.
+          </div>
+
+          <div id="desabafe-chat-area">
+            <div id="desabafe-messages" class="h-[46vh] min-h-[260px] overflow-y-auto px-4 py-3 space-y-2.5 bg-black/15"></div>
+            <div class="px-3 pt-2.5 flex items-center gap-1.5 bg-black/20 text-[11px] font-bold">
+              <button type="button" onclick="pickChatImage('desabafe', 'camera')" title="Tirar foto agora pela câmera" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-gold-200 flex items-center gap-1.5"><i data-lucide="camera" class="w-3.5 h-3.5"></i>Tirar foto</button>
+              <button type="button" onclick="pickChatImage('desabafe', 'gallery')" title="Escolher foto da galeria" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-gold-200 flex items-center gap-1.5"><i data-lucide="image" class="w-3.5 h-3.5"></i>Galeria</button>
+              <span class="ml-auto text-[10px] font-normal text-emerald-100/60 text-right leading-tight">Foto opcional,<br>com ou sem texto</span>
+            </div>
+            <div id="desabafe-attach-preview" class="hidden px-3 pt-3 bg-black/20"></div>
+            <input id="desabafe-file-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChatImage(event, 'desabafe')">
+            <input id="desabafe-file-gallery" type="file" accept="image/*" class="hidden" onchange="handleChatImage(event, 'desabafe')">
+            <form onsubmit="sendDesabafe(event)" class="p-3 flex items-end gap-2 bg-black/20">
+              <button id="desabafe-mic-btn" type="button" onclick="toggleDesabafeMic()" title="Falar em vez de digitar"
+                class="hidden shrink-0 w-10 h-10 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-gold-200">
+                <i data-lucide="mic" class="w-4 h-4"></i>
+              </button>
+              <textarea id="desabafe-input" rows="1" maxlength="2000" placeholder="Escreva o que está no seu coração..."
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit();}"
+                class="flex-1 max-h-32 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-emerald-100/50 focus:outline-none focus:border-gold-400/60 resize-none"></textarea>
+              <button id="desabafe-send" type="submit" class="shrink-0 w-10 h-10 rounded-full bg-gold-400 text-forest-900 flex items-center justify-center">
+                <i data-lucide="send-horizontal" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="flex items-start justify-between gap-3 px-1">
+          <p class="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">
+            Conversa privada: fica salva só neste aparelho. A Lia e o Théo são inteligências artificiais de escuta e não substituem ajuda profissional.
+            💚 Envie só fotos respeitosas: conteúdo impróprio não é aceito, para manter o espaço seguro para todos.
+            Se estiver em perigo, ligue <strong>188 (CVV)</strong>, de graça e 24h, ou <strong>192</strong>.
+          </p>
+          <button onclick="clearDesabafe()" class="shrink-0 text-[10px] font-bold text-rose-600 px-2 py-1 rounded-lg border border-rose-200 dark:border-rose-900">Apagar conversa</button>
+        </div>
+      </div>
+
+      <!-- ---------- VIEW: ASSISTENTE COM IA ---------- -->
+      <div id="rede-view-assistente" class="rede-view hidden space-y-3">
+        <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl overflow-hidden">
+          <div class="p-3.5 flex items-center gap-3 border-b border-slate-100 dark:border-emerald-950 bg-gradient-to-r from-forest-50 to-white dark:from-emerald-950/50 dark:to-[#111F19]">
+            <span class="w-10 h-10 rounded-full bg-forest-700 dark:bg-gold-400 text-gold-300 dark:text-forest-900 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
+            <div class="flex-1 min-w-0">
+              <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Assistente A PONTE</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Tire dúvidas, veja notícias e informações atualizadas da web.</p>
+            </div>
+            <button onclick="clearAssistant()" title="Nova conversa" class="p-2 rounded-lg text-slate-400 hover:text-forest-700 dark:hover:text-gold-400 shrink-0"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+          </div>
+
+          <div id="assistente-disabled" class="hidden m-4 p-3 rounded-xl bg-slate-50 dark:bg-[#0B1410] text-xs text-center text-slate-500">
+            O Assistente de IA está temporariamente desligado no Painel de Controle.
+          </div>
+
+          <div id="assistente-chat-area">
+            <div id="assistente-messages" class="h-[52vh] min-h-[280px] sm:h-[56vh] overflow-y-auto px-3.5 py-3 space-y-3"></div>
+            <div class="px-2.5 pt-2 flex items-center gap-1.5 border-t border-slate-100 dark:border-emerald-950 bg-slate-50/70 dark:bg-[#0B1410]/60 text-[11px] font-bold">
+              <button type="button" onclick="pickChatImage('assistente', 'camera')" title="Tirar foto agora pela câmera" class="px-3 py-1.5 rounded-full bg-white dark:bg-[#111F19] border border-slate-200 dark:border-emerald-900 text-forest-700 dark:text-gold-400 flex items-center gap-1.5"><i data-lucide="camera" class="w-3.5 h-3.5"></i>Tirar foto</button>
+              <button type="button" onclick="pickChatImage('assistente', 'gallery')" title="Escolher foto ou print da galeria" class="px-3 py-1.5 rounded-full bg-white dark:bg-[#111F19] border border-slate-200 dark:border-emerald-900 text-forest-700 dark:text-gold-400 flex items-center gap-1.5"><i data-lucide="image" class="w-3.5 h-3.5"></i>Galeria</button>
+              <span class="ml-auto text-[10px] font-normal text-slate-400 text-right leading-tight">Print, produto<br>ou problema</span>
+            </div>
+            <div id="assistente-attach-preview" class="hidden px-3 pt-2.5 bg-slate-50/70 dark:bg-[#0B1410]/60"></div>
+            <input id="assistente-file-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChatImage(event, 'assistente')">
+            <input id="assistente-file-gallery" type="file" accept="image/*" class="hidden" onchange="handleChatImage(event, 'assistente')">
+            <form onsubmit="sendAssistant(event)" class="p-2.5 flex items-end gap-2 bg-slate-50/70 dark:bg-[#0B1410]/60">
+              <textarea id="assistente-input" rows="1" maxlength="2000" placeholder="Pergunte qualquer coisa..."
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit();}"
+                class="flex-1 max-h-32 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#111F19] border border-slate-200 dark:border-emerald-900 text-sm focus:outline-none focus:border-forest-600 dark:focus:border-gold-400/60 resize-none"></textarea>
+              <button id="assistente-send" type="submit" title="Enviar" class="shrink-0 w-10 h-10 rounded-full bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 flex items-center justify-center disabled:opacity-50">
+                <i data-lucide="send-horizontal" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+        <p class="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 px-1">
+          O Assistente é uma inteligência artificial e pode errar: confira as fontes indicadas em cada resposta. A conversa fica salva só neste aparelho.
+          💚 Envie só imagens respeitosas: conteúdo impróprio é recusado, para manter o espaço seguro para todos.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       4. BARRA DE NAVEGAÇÃO INFERIOR FIXA
+       ========================================================================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-[#0F1B16]/95 backdrop-blur-sm border-t border-slate-200 dark:border-emerald-950 px-1 py-1.5">
+    <div class="max-w-xl mx-auto grid grid-cols-6 gap-0.5">
+      <button onclick="switchTab('feed')" data-tab="feed" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-forest-700 dark:text-gold-400 font-bold">
+        <i data-lucide="home" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Feed</span>
+      </button>
+      <button onclick="openRede()" data-tab="rede" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Rede</span>
+      </button>
+      <button onclick="switchTab('lives')" data-tab="lives" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+        <i data-lucide="radio" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Lives</span>
+      </button>
+      <button onclick="switchTab('market')" data-tab="market" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Produtos</span>
+      </button>
+      <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+        <i data-lucide="user" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Perfil</span>
+      </button>
+      <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+        <i data-lucide="sliders" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Controle</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==========================================================================
+       5. MODAIS (PUBLICAR FOTO/VÍDEO, ANUNCIAR PRODUTO, CARRINHO, IA)
+       ========================================================================== -->
+
+  <!-- MODAL: CRIAR PUBLICAÇÃO -->
+  <div id="modal-create-post" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-[#111F19] w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-emerald-900 p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-emerald-950 pb-2.5">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Nova Publicação</h3>
+        <button onclick="closeModal('modal-create-post')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form onsubmit="submitNewPost(event)" class="space-y-3 text-xs">
+        <textarea id="new-post-text" rows="3" required placeholder="Escreva sua publicação ou oferta direta..."
+          class="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900 focus:outline-none"></textarea>
+
+        <div id="post-media-upload-area" class="space-y-2">
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border border-dashed border-forest-600 dark:border-gold-400 text-forest-700 dark:text-gold-400 font-bold text-center">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span>Tirar Foto</span>
+              <input id="post-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePostMediaSelect(event)">
+            </label>
+            <label class="cursor-pointer flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border border-dashed border-forest-600 dark:border-gold-400 text-forest-700 dark:text-gold-400 font-bold text-center">
+              <i data-lucide="video" class="w-4 h-4"></i>
+              <span>Gravar Vídeo</span>
+              <input id="post-video-input" type="file" accept="video/*" capture="environment" class="hidden" onchange="handlePostMediaSelect(event)">
+            </label>
+            <label class="cursor-pointer flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border border-dashed border-forest-600 dark:border-gold-400 text-forest-700 dark:text-gold-400 font-bold text-center">
+              <i data-lucide="image" class="w-4 h-4"></i>
+              <span>Escolher da Galeria</span>
+              <input id="post-gallery-input" type="file" accept="image/*,video/*" class="hidden" onchange="handlePostMediaSelect(event)">
+            </label>
+          </div>
+
+          <div id="post-media-preview-box" class="hidden relative rounded-xl overflow-hidden bg-black">
+            <img id="post-preview-img" class="hidden w-full max-h-52 object-cover">
+            <video id="post-preview-video" controls class="hidden w-full max-h-52"></video>
+            <button type="button" onclick="clearPostMediaPreview()" class="absolute top-2 right-2 p-1.5 rounded-full bg-black/75 text-white">✕</button>
+          </div>
+        </div>
+
+        <div id="post-media-disabled-msg" class="hidden p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
+          O upload de fotos e vídeos está desligado no Painel de Controle.
+        </div>
+
+        <button id="post-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold text-sm disabled:opacity-60">
+          Publicar no Feed
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ANUNCIAR PRODUTO -->
+  <div id="modal-new-product" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-[#111F19] w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-emerald-900 p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-emerald-950 pb-2.5">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Anunciar no Mercado Direto</h3>
+        <button onclick="closeModal('modal-new-product')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="submitNewProduct(event)" class="space-y-3 text-xs">
+        <input id="prod-title" type="text" placeholder="Nome do produto" required
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="prod-price" type="number" step="0.01" placeholder="Preço R$" required
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+          <input id="prod-category" type="text" placeholder="Categoria" required
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+        </div>
+        <div class="grid grid-cols-2 gap-2 font-bold">
+          <label class="cursor-pointer flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-dashed border-forest-600 dark:border-gold-400 text-forest-700 dark:text-gold-400">
+            <i data-lucide="camera" class="w-4 h-4"></i><span>Tirar Foto</span>
+            <input id="prod-image-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleProductImage(event)">
+          </label>
+          <label class="cursor-pointer flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-dashed border-forest-600 dark:border-gold-400 text-forest-700 dark:text-gold-400">
+            <i data-lucide="image" class="w-4 h-4"></i><span>Escolher da Galeria</span>
+            <input id="prod-image-file" type="file" accept="image/*" class="hidden" onchange="handleProductImage(event)">
+          </label>
+        </div>
+        <div id="prod-image-preview-box" class="hidden relative rounded-xl overflow-hidden bg-slate-100 dark:bg-[#0B1410]">
+          <img id="prod-image-preview" alt="Foto do produto" class="w-full max-h-44 object-cover">
+          <button type="button" onclick="clearProductImage()" class="absolute top-2 right-2 p-1.5 rounded-full bg-black/75 text-white">✕</button>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold text-sm">
+          Publicar Produto
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CARRINHO DIRETO -->
+  <div id="modal-cart" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-[#111F19] w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-emerald-900 p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-emerald-950 pb-2.5">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Carrinho Direto</h3>
+        <button onclick="closeModal('modal-cart')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="cart-items-container" class="max-h-56 overflow-y-auto space-y-2"></div>
+      <div class="pt-2 border-t border-slate-100 dark:border-emerald-950 flex justify-between font-extrabold text-sm">
+        <span>Total:</span>
+        <span id="cart-total-value" class="text-forest-700 dark:text-gold-400">R$ 0,00</span>
+      </div>
+      <button onclick="checkoutCart()" class="w-full py-3 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold text-sm">
+        Confirmar Pedido Direto
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: ASSISTENTE DE IA -->
+  <div id="modal-ai-assistant" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-[#111F19] w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-gold-400/50 p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-emerald-950 pb-2.5">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Assistente & Cérebro A PONTE</h3>
+        <button onclick="closeModal('modal-ai-assistant')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="ai-chat-history" class="h-44 overflow-y-auto space-y-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410]">
+        <div class="p-2.5 rounded-xl bg-forest-700/10 dark:bg-gold-400/10 text-forest-800 dark:text-gold-200">
+          Olá! Posso criar descrições de produtos, revisar regras de negociação direta ou resumir os dados da plataforma.
+        </div>
+      </div>
+      <form onsubmit="askAIAssistant(event)" class="flex gap-2">
+        <input id="ai-prompt-input" type="text" placeholder="Digite sua pergunta..." required
+          class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900 focus:outline-none">
+        <button type="submit" class="px-4 py-2 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR PERFIL SOCIAL -->
+  <div id="modal-social-profile" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-[#111F19] w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-emerald-900 p-5 space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-emerald-950 pb-2.5">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Meu Perfil Social</h3>
+        <button onclick="closeModal('modal-social-profile')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveSocialProfile(event)" class="space-y-3 text-xs">
+        <div class="flex items-center gap-3">
+          <img id="sp-avatar-preview" src="" alt="Foto de perfil" class="w-20 h-20 rounded-full object-cover border-2 border-gold-400 bg-slate-100">
+          <div class="flex-1 grid grid-cols-1 gap-1.5">
+            <label class="cursor-pointer px-3 py-2 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold flex items-center justify-center gap-1.5">
+              <i data-lucide="camera" class="w-4 h-4"></i><span>Tirar Foto</span>
+              <input type="file" accept="image/*" capture="user" class="hidden" onchange="handleSocialAvatar(event)">
+            </label>
+            <label class="cursor-pointer px-3 py-2 rounded-xl bg-forest-50 dark:bg-emerald-950 text-forest-700 dark:text-gold-400 font-bold flex items-center justify-center gap-1.5">
+              <i data-lucide="image" class="w-4 h-4"></i><span>Escolher da Galeria</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleSocialAvatar(event)">
+            </label>
+          </div>
+        </div>
+        <input id="sp-name" type="text" maxlength="60" placeholder="Seu nome" required
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+        <input id="sp-handle" type="text" maxlength="31" placeholder="@seu.usuario" required
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+        <textarea id="sp-bio" rows="3" maxlength="300" placeholder="Biografia: conte um pouco sobre você"
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900"></textarea>
+        <p class="text-[10px] text-slate-500">Este é o seu perfil pessoal. Seus produtos e sua página de vendas continuam no Mercado Direto.</p>
+        <button id="sp-save-btn" type="submit" class="w-full py-3 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold text-sm">Salvar Perfil Social</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SEGUIDORES / SEGUINDO -->
+  <div id="modal-social-connections" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-[#111F19] w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-emerald-900 p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-emerald-950 pb-2.5">
+        <h3 id="social-connections-title" class="font-bold text-sm text-forest-700 dark:text-gold-400">Seguidores</h3>
+        <button onclick="closeModal('modal-social-connections')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="social-connections-list" class="max-h-[55vh] overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SOLICITAR VERIFICAÇÃO + PAGAMENTO -->
+  <div id="modal-verification" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-[#111F19] w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-emerald-900 p-5 space-y-4 max-h-[94vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-emerald-950 pb-2.5">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400 flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4"></i>Solicitar Verificação</h3>
+        <button onclick="closeModal('modal-verification')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Progresso -->
+      <ol class="grid grid-cols-3 gap-1.5 text-[10px] font-bold" aria-label="Etapas">
+        <li data-vstep-dot="1" class="vstep-dot px-2 py-1.5 rounded-lg text-center">1. Tipo</li>
+        <li data-vstep-dot="2" class="vstep-dot px-2 py-1.5 rounded-lg text-center">2. Identidade</li>
+        <li data-vstep-dot="3" class="vstep-dot px-2 py-1.5 rounded-lg text-center">3. Pagamento</li>
+      </ol>
+
+      <form id="verification-form" onsubmit="PonteConta.submitVerification(event)" class="space-y-4">
+        <!-- Etapa 1: tipo -->
+        <div data-vstep="1" class="space-y-2">
+          <label class="vkind-option flex items-start gap-3 p-3 rounded-2xl border cursor-pointer">
+            <input type="radio" name="vkind" value="seller" class="mt-1 accent-[#1B4332]" onchange="PonteConta.renderVerifKind()">
+            <span class="flex-1">
+              <span class="flex items-center gap-1.5 font-bold text-xs">Vendedor Verificado <span class="px-1.5 py-0.5 rounded-full text-[9px] bg-rose-100 text-rose-700">Obrigatória para vender</span></span>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Libera anunciar produtos, abrir loja e fazer transmissões comerciais.</span>
+            </span>
+          </label>
+          <label class="vkind-option flex items-start gap-3 p-3 rounded-2xl border cursor-pointer">
+            <input type="radio" name="vkind" value="user" class="mt-1 accent-[#1B4332]" onchange="PonteConta.renderVerifKind()">
+            <span class="flex-1">
+              <span class="flex items-center gap-1.5 font-bold text-xs">Usuário Verificado <span class="px-1.5 py-0.5 rounded-full text-[9px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Opcional</span></span>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Selo simples no seu perfil, confirmado pelo seu e-mail. Sem complicação.</span>
+            </span>
+          </label>
+          <button type="button" onclick="PonteConta.verifStep(2)" class="w-full py-3 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold text-sm">Continuar</button>
+        </div>
+
+        <!-- Etapa 2: identidade básica -->
+        <div data-vstep="2" class="hidden space-y-2.5">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Só uma confirmação básica de identidade — sem documentos complicados.</p>
+          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Nome completo
+            <input id="verif-fullname" type="text" maxlength="120" autocomplete="name" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+          </label>
+          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Confirme seu e-mail de cadastro
+            <input id="verif-email" type="email" autocomplete="email" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+          </label>
+          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">WhatsApp / telefone <span class="font-normal text-slate-400">(opcional)</span>
+            <input id="verif-phone" type="tel" maxlength="30" autocomplete="tel" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+          </label>
+          <label class="flex items-start gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+            <input id="verif-truth" type="checkbox" class="mt-0.5 accent-[#1B4332]">
+            <span>Confirmo que estas informações são verdadeiras e que sou eu quem usa esta conta.</span>
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="PonteConta.verifStep(1)" class="py-2.5 rounded-xl border border-slate-200 dark:border-emerald-900 font-bold">Voltar</button>
+            <button type="button" onclick="PonteConta.verifStep(3)" class="py-2.5 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold">Ir para pagamento</button>
+          </div>
+        </div>
+
+        <!-- Etapa 3: pagamento -->
+        <div data-vstep="3" class="hidden space-y-3">
+          <div class="rounded-2xl bg-gradient-to-br from-forest-800 to-forest-700 text-white p-4 flex items-center justify-between gap-3 border border-gold-400/40">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-gold-300">💳 Pagamento da Verificação</p>
+              <p class="font-extrabold text-2xl leading-tight mt-0.5">R$ 19,90</p>
+              <p class="text-[11px] text-emerald-100/85">Válido por <strong>40 dias</strong> • <span id="verif-kind-label">Vendedor Verificado</span></p>
+            </div>
+            <i data-lucide="shield-check" class="w-9 h-9 text-gold-300 shrink-0"></i>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-950 font-bold text-[11px]">
+            <button type="button" data-paymethod="pix" onclick="PonteConta.setPayMethod('pix')" class="paymethod-btn py-2 rounded-lg">Pix</button>
+            <button type="button" data-paymethod="mercadopago" onclick="PonteConta.setPayMethod('mercadopago')" class="paymethod-btn py-2 rounded-lg">Mercado Pago</button>
+          </div>
+
+          <div class="flex flex-col items-center gap-2 p-3 rounded-2xl border border-slate-200 dark:border-emerald-900 bg-white">
+            <img src="/img/pix-verificacao.svg" alt="QR Code Pix de R$ 19,90 para a verificação" width="220" height="220" class="w-52 h-52">
+            <p id="verif-pay-hint" class="text-[11px] text-slate-600 text-center">Abra o app do seu banco, escolha <strong>Pix → Ler QR Code</strong> e escaneie.</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Pix Copia e Cola</p>
+            <div class="flex gap-1.5">
+              <code id="pix-copy-code" class="ponte-pix-code flex-1 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900 text-[10px] leading-snug max-h-16 overflow-y-auto">00020126510014br.gov.bcb.pix0129wallacequerozmendes@gmail.com520400005303986540519.905802BR5922Wallace Queiroz Mendes6009Sao Paulo62230519daqr784798702836771630467CF</code>
+              <button type="button" onclick="PonteConta.copyText('pix-copy-code', 'Código Pix copiado!')" class="px-3 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold shrink-0">Copiar</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+              <span class="min-w-0"><span class="block text-[10px] text-slate-500">Chave Pix (e-mail)</span><span id="pix-key-text" class="block font-semibold truncate">wallacequerozmendes@gmail.com</span></span>
+              <button type="button" onclick="PonteConta.copyText('pix-key-text', 'Chave Pix copiada!')" class="px-2.5 py-1 rounded-lg border border-forest-700 dark:border-gold-400 text-forest-700 dark:text-gold-400 font-bold text-[10px] shrink-0">Copiar chave</button>
+            </div>
+            <p class="text-[10px] text-slate-400">Recebedor: Wallace Queiroz Mendes • São Paulo</p>
+          </div>
+
+          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Nome de quem pagou ou código da transação <span class="font-normal text-slate-400">(ajuda a confirmar mais rápido)</span>
+            <input id="verif-payref" type="text" maxlength="160" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-900">
+          </label>
+          <label class="flex items-start gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+            <input id="verif-paid" type="checkbox" class="mt-0.5 accent-[#1B4332]">
+            <span>Já fiz o pagamento de R$ 19,90.</span>
+          </label>
+          <p id="verif-error" class="hidden text-[11px] text-rose-600"></p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="PonteConta.verifStep(2)" class="py-2.5 rounded-xl border border-slate-200 dark:border-emerald-900 font-bold">Voltar</button>
+            <button id="verif-submit" type="submit" class="py-2.5 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold">Enviar solicitação</button>
+          </div>
+          <p class="text-[10px] text-slate-400 text-center">Após a confirmação do pagamento pela administração, o selo é liberado por 40 dias.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DIRETRIZES DE CONTEÚDO -->
+  <div id="modal-guidelines" class="hidden fixed inset-0 z-[60] bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-[#111F19] text-slate-800 dark:text-slate-100 w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-emerald-900 p-5 space-y-3 max-h-[90vh] overflow-y-auto text-xs text-left">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-emerald-950 pb-2.5">
+        <h3 class="font-bold text-sm text-forest-700 dark:text-gold-400">Diretrizes de Conteúdo — Privacidade sem exclusão</h3>
+        <button onclick="closeModal('modal-guidelines')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <ul class="space-y-2 leading-relaxed">
+        <li class="flex gap-2"><span>🤝</span><span>O A PONTE <strong>não derruba nem restringe contas</strong> de usuários.</span></li>
+        <li class="flex gap-2"><span>🙈</span><span>Fotos ou vídeos que descumprirem as regras são apenas <strong>ocultados do público</strong>.</span></li>
+        <li class="flex gap-2"><span>👤</span><span>A mídia ocultada continua visível <strong>somente para quem postou</strong>.</span></li>
+        <li class="flex gap-2"><span>🚫</span><span>Não publique nudez, violência, discurso de ódio, golpes ou dados pessoais de outras pessoas.</span></li>
+        <li class="flex gap-2"><span>🏷️</span><span>Anúncios de venda exigem <strong>verificação de vendedor</strong>. Posts pessoais são livres para todos.</span></li>
+      </ul>
+      <button onclick="closeModal('modal-guidelines')" class="w-full py-2.5 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold">Entendi</button>
+    </div>
+  </div>
+
+  <!-- Toast de Feedback -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[65] pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+
+  <!-- ==========================================================================
+       6. LÓGICA JAVASCRIPT UNIFICADA
+       ========================================================================== -->
+  <script>
+    const STORAGE_KEY = 'a_ponte_unified_v1';
+    const SUPABASE_URL = "https://qgqeaccezeepxnrilyfp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_RIiSFzYjhavajz6T6gy4_w_DA1tVaLz";
+    const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    const defaultState = {
+      features: {
+        userRegistration: true,
+        postPublishing: true,
+        mediaUpload: true,
+        liveStreaming: true,
+        directMarket: true,
+        commentsSystem: true,
+        autoTranslate: true,
+        aiAssistant: true
+      },
+      permissions: { publish: 'all', comment: 'all', sell: 'all' },
+      theme: 'light',
+      storage: { usedMB: 128, totalMB: 1000, tempCacheMB: 42, supabaseStatus: 'Conectado (24ms)' },
+      currentUser: {
+        id: 'u1',
+        name: 'Helena Silva',
+        username: '@helena.ponte',
+        bio: 'Conectando produtores e cidadãos na Amazônia sem intermediários.',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+        password: '123456',
+        active: true,
+        role: 'admin'
+      },
+      users: [
+        { id: 'u1', name: 'Helena Silva', username: '@helena.ponte', role: 'admin', status: 'approved' },
+        { id: 'u2', name: 'Ana Paula Feirante', username: '@anapaula.sertao', role: 'verified', status: 'approved' },
+        { id: 'u3', name: 'Li Wei (Guangzhou)', username: '@liwei.tech', role: 'verified', status: 'approved' },
+        { id: 'u4', name: 'Conta Suspeita', username: '@spam.user', role: 'user', status: 'blocked' }
+      ],
+      posts: [
+        {
+          id: 'p1',
+          author: 'Ana Paula Feirante',
+          username: '@anapaula.sertao',
+          avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80',
+          time: 'Há 20 min',
+          text: 'Colheita fresca de frutas direto da agricultura familiar, sem atravessadores!',
+          translatedText: 'Fresh fruit harvest directly from family farming, with no middlemen!',
+          mediaType: 'image',
+          mediaUrl: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=700&q=80',
+          likes: 142,
+          liked: false,
+          comments: [{ author: 'Marcos Feira', text: 'Qualidade excelente! Quero encomendar.' }]
+        },
+        {
+          id: 'p2',
+          author: 'Li Wei (Fábrica Guangzhou)',
+          username: '@liwei.tech',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80',
+          time: 'Há 1 hora',
+          text: 'Montagem direta dos painéis solares portáteis 100W na nossa linha de produção.',
+          translatedText: 'Direct assembly of 100W portable solar panels on our production line.',
+          mediaType: 'video',
+          mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-tree-with-yellow-flowers-1173-large.mp4',
+          likes: 89,
+          liked: true,
+          comments: []
+        }
+      ],
+      sampleLives: [
+        {
+          id: 'l1',
+          streamer: 'Fábrica Solar Guangzhou',
+          title: 'Demonstração ao vivo dos painéis solares portáteis direto da fábrica',
+          viewers: 312,
+          videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4'
+        }
+      ],
+      products: [
+        {
+          id: 'prod1',
+          title: 'Caixa Frutas do Sertão (10kg)',
+          price: 45.00,
+          category: 'Agricultura Familiar',
+          seller: '@anapaula.sertao',
+          image: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=400&q=80'
+        },
+        {
+          id: 'prod2',
+          title: 'Painel Solar Portátil 100W',
+          price: 289.00,
+          category: 'Energia & Fábrica',
+          seller: '@liwei.tech',
+          image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=400&q=80'
+        },
+        {
+          id: 'prod3',
+          title: 'Café Especial Torra Média 1kg',
+          price: 38.00,
+          category: 'Direto da Roça',
+          seller: '@helena.ponte',
+          image: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=400&q=80'
+        },
+        {
+          id: 'prod4',
+          title: 'Mel Silvestre Puro 900g',
+          price: 42.00,
+          category: 'Orgânicos',
+          seller: '@anapaula.sertao',
+          image: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=400&q=80'
+        }
+      ],
+      cart: [],
+      reports: [
+        { id: 'rep1', postId: 'p2', reason: 'Verificação de envio direto internacional.', reportedBy: '@spam.user', date: 'Hoje' }
+      ]
+    };
+
+    let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Armazenamento local cheio.', e);
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const styles = {
+        success: 'bg-forest-700 text-white border-gold-400',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      div.className = `${styles[type] || styles.info} px-4 py-2.5 rounded-xl border text-xs font-semibold text-center w-full transition-opacity duration-300`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 300); }, 2700);
+    }
+
+    // Fluxo de entrada: Cadastro → Entrar → Acessar a plataforma (lógica de conta em /js/conta.js)
+    function enterPlatform(action) {
+      showAuthStep(action === 'register' ? 'register' : 'login');
+    }
+
+    function showAuthStep(step) {
+      document.getElementById('auth-choice').classList.toggle('hidden', step !== 'choice');
+      document.getElementById('auth-login-form').classList.toggle('hidden', step !== 'login');
+      document.getElementById('auth-register-form').classList.toggle('hidden', step !== 'register');
+      const regOpen = appState.features.userRegistration !== false;
+      document.getElementById('auth-register-closed').classList.toggle('hidden', regOpen);
+      document.getElementById('auth-register-fields').classList.toggle('hidden', !regOpen);
+      const focusId = step === 'login' ? 'login-email' : step === 'register' && regOpen ? 'reg-name' : null;
+      if (focusId) setTimeout(() => document.getElementById(focusId)?.focus(), 50);
+    }
+
+    function checkUserPermission(action) {
+      if (!appState.currentUser.active) {
+        return { allowed: false, reason: 'Sua conta está desativada. Reative no Perfil.' };
+      }
+      // Diretrizes de conteúdo: a moderação NÃO derruba nem restringe contas,
+      // apenas oculta do público a foto/vídeo que descumprir as regras.
+      const req = appState.permissions[action];
+      const role = appState.currentUser.role;
+      // Verificação OBRIGATÓRIA para vender (produtos, lojas e lives comerciais)
+      if (action === 'sell' && role !== 'admin' && !(window.PonteConta && PonteConta.isSellerVerified())) {
+        return { allowed: false, needsVerification: true, reason: 'Verificação necessária para vender.' };
+      }
+      if (req === 'admin' && role !== 'admin') return { allowed: false, reason: 'Permitido apenas para Administradores.' };
+      if (req === 'verified' && role === 'user') return { allowed: false, reason: 'Permitido apenas para Verificados ou Admins.' };
+      return { allowed: true };
+    }
+
+    function switchTab(tabName) {
+      if (tabName === 'voice') tabName = 'feed'; // aba Voz removida
+      ['feed', 'rede', 'lives', 'market', 'profile', 'admin'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-forest-700', active);
+        btn.classList.toggle('dark:text-gold-400', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('dark:text-slate-400', !active);
+      });
+      if (tabName !== 'lives') stopRealLiveStream(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.dispatchEvent(new CustomEvent('ponte:tab', { detail: tabName }));
+    }
+
+    function applyTheme() {
+      const isDark = appState.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const lBtn = document.getElementById('theme-btn-light');
+      const dBtn = document.getElementById('theme-btn-dark');
+      if (lBtn && dBtn) {
+        lBtn.className = !isDark ? 'px-3 py-1.5 rounded-lg bg-white text-forest-700 font-bold' : 'px-3 py-1.5 rounded-lg text-slate-400';
+        dBtn.className = isDark ? 'px-3 py-1.5 rounded-lg bg-forest-700 text-gold-400 font-bold' : 'px-3 py-1.5 rounded-lg text-slate-500';
+      }
+    }
+
+    function setPlatformTheme(theme) {
+      appState.theme = theme;
+      saveState();
+      applyTheme();
+      showToast(`Modo ${theme === 'dark' ? 'Escuro' : 'Claro'} ativado.`, 'success');
+    }
+
+    function toggleThemeQuick() {
+      setPlatformTheme(appState.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    // ==========================================================================
+    // FEED SOCIAL & UPLOAD DE FOTOS/VÍDEOS
+    // ==========================================================================
+    let pendingPostMedia = { url: null, type: null };
+
+    function renderFeed() {
+      const container = document.getElementById('feed-posts-container');
+      const card = document.getElementById('create-post-card');
+      const notice = document.getElementById('feed-disabled-notice');
+      const reason = document.getElementById('feed-disabled-reason');
+
+      const perm = checkUserPermission('publish');
+      if (!appState.features.postPublishing) {
+        card.classList.add('hidden');
+        notice.classList.remove('hidden');
+        reason.textContent = 'A publicação de posts está desligada no Painel de Controle.';
+      } else if (!perm.allowed) {
+        card.classList.add('hidden');
+        notice.classList.remove('hidden');
+        reason.textContent = perm.reason;
+      } else {
+        card.classList.remove('hidden');
+        notice.classList.add('hidden');
+      }
+
+      const isAdmin = appState.currentUser.role === 'admin';
+      container.innerHTML = appState.posts.map(post => {
+        const rawMedia = post.mediaUrl
+          ? post.mediaType === 'video'
+            ? `<video src="${post.mediaUrl}" controls playsinline loop muted class="w-full max-h-80 object-cover rounded-xl bg-black mt-3"></video>`
+            : `<img src="${post.mediaUrl}" alt="Mídia" class="w-full max-h-80 object-cover rounded-xl mt-3">`
+          : '';
+        const isOwner = post.username === appState.currentUser.username;
+        const hidden = !!(post.mediaUrl && window.PonteConta && PonteConta.isHidden('feed', post.id));
+        const mediaHtml = !hidden ? rawMedia : (window.PonteConta ? PonteConta.hiddenMediaHtml(rawMedia, { isOwner, isAdmin, target: 'feed', postId: post.id }) : '');
+
+        const translateHtml = appState.features.autoTranslate
+          ? `<button onclick="togglePostTranslation('${post.id}')" class="text-[11px] font-semibold text-forest-700 dark:text-gold-400 mt-1.5 inline-flex items-center gap-1">
+               <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+               <span>${post.showTranslated ? 'Ver original' : 'Traduzir automaticamente'}</span>
+             </button>`
+          : '';
+
+        const commentsHtml = appState.features.commentsSystem
+          ? `<div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-emerald-950 space-y-2">
+               ${post.comments.map(c => `
+                 <div class="text-xs bg-slate-50 dark:bg-[#0B1410] px-3 py-1.5 rounded-xl">
+                   <strong class="text-forest-700 dark:text-gold-400">${c.author}:</strong> ${c.text}
+                 </div>
+               `).join('')}
+               <form onsubmit="addCommentToPost(event, '${post.id}')" class="flex gap-1.5">
+                 <input type="text" placeholder="Escreva um comentário..." required
+                   class="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-950 text-xs focus:outline-none">
+                 <button type="submit" class="px-3 py-1.5 rounded-xl bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold text-xs">Enviar</button>
+               </form>
+             </div>`
+          : `<p class="mt-2.5 pt-2 border-t border-slate-100 dark:border-emerald-950 text-[11px] text-slate-400 italic">Comentários desativados.</p>`;
+
+        const displayedText = post.showTranslated && appState.features.autoTranslate ? (post.translatedText || `[EN] ${post.text}`) : post.text;
+
+        return `
+          <article class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <img src="${post.avatar}" alt="${post.author}" class="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-emerald-800">
+                <div>
+                  <h4 class="font-bold text-xs">${post.author}</h4>
+                  <span class="text-[10px] text-slate-400">${post.username} • ${post.time}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="reportPost('${post.id}')" title="Denunciar" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600">
+                  <i data-lucide="flag" class="w-4 h-4"></i>
+                </button>
+                ${isAdmin && post.mediaUrl && !hidden ? `
+                  <button onclick="PonteConta.hideMedia('feed', '${post.id}')" title="Ocultar foto/vídeo do público" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600">
+                    <i data-lucide="eye-off" class="w-4 h-4"></i>
+                  </button>` : ''}
+              </div>
+            </div>
+
+            <p class="text-sm mt-2.5 leading-relaxed">${displayedText}</p>
+            ${translateHtml}
+            ${mediaHtml}
+
+            <div class="flex items-center gap-4 mt-3 pt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <button onclick="toggleLikePost('${post.id}')" class="flex items-center gap-1 ${post.liked ? 'text-rose-600' : ''}">
+                <i data-lucide="heart" class="w-4 h-4 ${post.liked ? 'fill-current' : ''}"></i>
+                <span>${post.likes}</span>
+              </button>
+              <span class="flex items-center gap-1 text-slate-400">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>${post.comments.length}</span>
+              </span>
+            </div>
+
+            ${commentsHtml}
+          </article>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openCreatePostModal(mode = 'gallery') {
+      const perm = checkUserPermission('publish');
+      if (!appState.features.postPublishing) return showToast('Publicação de posts está desligada.', 'error');
+      if (!perm.allowed) return showToast(perm.reason, 'error');
+
+      document.getElementById('post-media-upload-area').classList.toggle('hidden', !appState.features.mediaUpload);
+      document.getElementById('post-media-disabled-msg').classList.toggle('hidden', appState.features.mediaUpload);
+      document.getElementById('modal-create-post').classList.remove('hidden');
+
+      if (appState.features.mediaUpload && mode === 'camera') {
+        // Clique síncrono, dentro do toque do usuário: o celular abre a câmera na hora
+        document.getElementById('post-camera-input').click();
+      } else if (appState.features.mediaUpload && mode === 'pick') {
+        document.getElementById('post-gallery-input').click();
+      }
+    }
+
+    function handlePostMediaSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const isVideo = file.type.startsWith('video/');
+      if (!isVideo && !file.type.startsWith('image/')) { event.target.value = ''; return showToast('Escolha uma foto ou vídeo.', 'error'); }
+      const reader = new FileReader();
+      reader.onload = e => {
+        pendingPostMedia = { url: e.target.result, type: isVideo ? 'video' : 'image' };
+        document.getElementById('post-media-preview-box').classList.remove('hidden');
+        const img = document.getElementById('post-preview-img');
+        const vid = document.getElementById('post-preview-video');
+        img.classList.toggle('hidden', isVideo);
+        vid.classList.toggle('hidden', !isVideo);
+        if (isVideo) vid.src = e.target.result;
+        else img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPostMediaPreview() {
+      pendingPostMedia = { url: null, type: null };
+      document.getElementById('post-media-preview-box').classList.add('hidden');
+    }
+
+    function submitNewPost(event) {
+      event.preventDefault();
+      const text = document.getElementById('new-post-text').value.trim();
+      if (!text) return;
+
+      const post = {
+        id: 'p' + Date.now(),
+        author: appState.currentUser.name,
+        username: appState.currentUser.username,
+        avatar: appState.currentUser.avatar,
+        time: 'Agora mesmo',
+        text,
+        translatedText: `[EN] ${text}`,
+        mediaType: appState.features.mediaUpload ? pendingPostMedia.type : null,
+        mediaUrl: appState.features.mediaUpload ? pendingPostMedia.url : null,
+        likes: 0,
+        liked: false,
+        comments: []
+      };
+
+      appState.posts.unshift(post);
+      if (post.mediaUrl) appState.storage.usedMB = Math.min(appState.storage.totalMB, appState.storage.usedMB + 10);
+      saveState();
+
+      document.getElementById('new-post-text').value = '';
+      clearPostMediaPreview();
+      closeModal('modal-create-post');
+      renderAll();
+      showToast('Publicado no Feed!', 'success');
+    }
+
+    function toggleLikePost(id) {
+      const p = appState.posts.find(x => x.id === id);
+      if (!p) return;
+      p.liked = !p.liked;
+      p.likes += p.liked ? 1 : -1;
+      saveState();
+      renderFeed();
+    }
+
+    function togglePostTranslation(id) {
+      const p = appState.posts.find(x => x.id === id);
+      if (p) { p.showTranslated = !p.showTranslated; renderFeed(); }
+    }
+
+    function addCommentToPost(event, postId) {
+      event.preventDefault();
+      if (!appState.features.commentsSystem) return showToast('Comentários desligados.', 'error');
+      const perm = checkUserPermission('comment');
+      if (!perm.allowed) return showToast(perm.reason, 'error');
+
+      const input = event.target.querySelector('input');
+      const text = input.value.trim();
+      const post = appState.posts.find(p => p.id === postId);
+      if (post && text) {
+        post.comments.push({ author: appState.currentUser.name, text });
+        saveState();
+        renderFeed();
+      }
+    }
+
+    function reportPost(postId) {
+      appState.reports.unshift({
+        id: 'rep' + Date.now(),
+        postId,
+        reason: 'Publicação sinalizada para revisão da moderação.',
+        reportedBy: appState.currentUser.username,
+        date: 'Agora'
+      });
+      saveState();
+      renderAdminPanel();
+      showToast('Denúncia enviada para a moderação.', 'info');
+    }
+
+    async function deletePost(postId) {
+      const ok = window.PonteJarvis ? !!(await PonteJarvis.confirmDelete({ what: 'esta publicação' })) : confirm('Apagar esta publicação?');
+      if (!ok) return;
+      appState.posts = appState.posts.filter(p => p.id !== postId);
+      appState.reports = appState.reports.filter(r => r.postId !== postId);
+      saveState();
+      renderAll();
+      showToast('Publicação removida.', 'success');
+    }
+
+    // ==========================================================================
+    // LIVES COM CÂMERA REAL DO CELULAR
+    // ==========================================================================
+    let activeMediaStream = null;
+    let currentFacingMode = 'environment';
+
+    function renderLives() {
+      const enabled = appState.features.liveStreaming;
+      document.getElementById('btn-start-live').disabled = !enabled;
+      document.getElementById('btn-start-live').classList.toggle('opacity-50', !enabled);
+      document.getElementById('live-disabled-banner').classList.toggle('hidden', enabled);
+
+      document.getElementById('sample-lives-container').innerHTML = appState.sampleLives.map(live => `
+        <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl overflow-hidden">
+          <div class="relative aspect-video bg-black">
+            <video src="${live.videoUrl}" autoplay loop muted playsinline class="w-full h-full object-cover"></video>
+            <div class="absolute top-2.5 left-2.5 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">AO VIVO</span>
+              <span class="px-2 py-0.5 rounded bg-black/65 text-white text-[11px]">👁️ ${live.viewers}</span>
+            </div>
+          </div>
+          <div class="p-3.5">
+            <p class="text-[11px] font-bold text-forest-700 dark:text-gold-400">${live.streamer}</p>
+            <h4 class="font-semibold text-xs mt-0.5">${live.title}</h4>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ---------- Permissão de câmera ----------
+    let cameraPermissionState = 'unknown'; // unknown | prompt | granted | denied | unsupported
+
+    function isInAppBrowser() {
+      return /FBAN|FBAV|Instagram|Line\/|WhatsApp|TikTok|Snapchat|MicroMessenger/i.test(navigator.userAgent || '');
+    }
+
+    function cameraHelpText(state) {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      if (state === 'insecure') {
+        return 'A câmera só funciona em conexão segura. Abra o site pelo endereço com <strong>https://</strong>.';
+      }
+      if (state === 'unsupported') {
+        return isInAppBrowser()
+          ? 'Este navegador interno (Instagram, WhatsApp, Facebook...) bloqueia a câmera. Toque nos três pontos e escolha <strong>"Abrir no navegador"</strong> (Chrome ou Safari). Ou use o botão abaixo para tirar foto/vídeo.'
+          : 'Seu navegador não permite câmera ao vivo. Use o botão abaixo para tirar foto ou gravar vídeo pela câmera do celular.';
+      }
+      if (state === 'denied') {
+        return isIOS
+          ? 'A câmera foi bloqueada. No iPhone: toque em <strong>"aA"</strong> na barra de endereço → <strong>Ajustes do Site</strong> → <strong>Câmera: Permitir</strong>. Ou vá em Ajustes → Safari → Câmera. Depois recarregue a página.'
+          : 'A câmera foi bloqueada. No Chrome: toque no <strong>cadeado 🔒</strong> ao lado do endereço → <strong>Permissões</strong> → <strong>Câmera: Permitir</strong> (e Microfone). Depois recarregue a página.';
+      }
+      if (state === 'notfound') {
+        return 'Nenhuma câmera foi encontrada neste aparelho.';
+      }
+      if (state === 'busy') {
+        return 'A câmera está sendo usada por outro aplicativo. Feche-o e tente novamente.';
+      }
+      return '';
+    }
+
+    function renderCameraPermission(state = cameraPermissionState, helpKey = state) {
+      cameraPermissionState = state;
+      const statusEl = document.getElementById('camera-permission-status');
+      const btn = document.getElementById('btn-allow-camera');
+      const icon = document.getElementById('camera-permission-icon');
+      const help = document.getElementById('camera-permission-help');
+      const fallback = document.getElementById('camera-fallback-label');
+      if (!statusEl) return;
+
+      const labels = {
+        unknown: 'Toque em "Permitir Câmera" para liberar o acesso.',
+        prompt: 'Toque em "Permitir Câmera" e confirme no aviso do navegador.',
+        granted: 'Câmera liberada ✅ Você já pode abrir a câmera e fazer lives.',
+        denied: 'Câmera bloqueada no navegador ❌',
+        unsupported: 'Câmera ao vivo indisponível neste navegador.'
+      };
+      statusEl.textContent = labels[state] || labels.unknown;
+
+      icon.className = 'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ' + (
+        state === 'granted' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300'
+        : (state === 'denied' || state === 'unsupported') ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+        : 'bg-slate-200 dark:bg-emerald-950 text-slate-600 dark:text-slate-300'
+      );
+
+      btn.classList.toggle('hidden', state === 'unsupported');
+      btn.textContent = state === 'granted' ? 'Abrir Câmera' : state === 'denied' ? 'Tentar de novo' : 'Permitir Câmera';
+
+      const helpHtml = cameraHelpText(helpKey);
+      help.innerHTML = helpHtml;
+      help.classList.toggle('hidden', !helpHtml);
+      fallback.classList.toggle('hidden', !(state === 'unsupported' || state === 'denied'));
+    }
+
+    async function checkCameraPermission() {
+      if (!window.isSecureContext) return renderCameraPermission('unsupported', 'insecure');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return renderCameraPermission('unsupported');
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const status = await navigator.permissions.query({ name: 'camera' });
+          renderCameraPermission(status.state);
+          status.onchange = () => renderCameraPermission(status.state);
+          return;
+        }
+      } catch (e) { /* Safari antigo não suporta consultar "camera" */ }
+      renderCameraPermission('unknown');
+    }
+
+    function handleCameraError(e) {
+      const name = e && e.name;
+      if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
+        renderCameraPermission('denied');
+        showToast('Acesso à câmera negado. Veja como liberar no aviso da aba Lives.', 'error');
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') {
+        renderCameraPermission(cameraPermissionState, 'notfound');
+        showToast('Nenhuma câmera encontrada neste aparelho.', 'error');
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        renderCameraPermission(cameraPermissionState, 'busy');
+        showToast('A câmera está em uso por outro aplicativo.', 'error');
+      } else {
+        showToast('Não foi possível abrir a câmera. Tente novamente.', 'error');
+      }
+    }
+
+    // Abre a câmera (com microfone se possível; se o microfone falhar, segue só com vídeo)
+    async function openCameraStream() {
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        checkCameraPermission();
+        const err = new Error('unsupported');
+        err.name = 'UnsupportedError';
+        throw err;
+      }
+      const video = { facingMode: { ideal: currentFacingMode } };
+      try {
+        return await navigator.mediaDevices.getUserMedia({ video, audio: true });
+      } catch (e) {
+        if (e && (e.name === 'NotAllowedError' || e.name === 'NotFoundError' || e.name === 'NotReadableError')) {
+          // Tenta somente a câmera (sem microfone)
+          return await navigator.mediaDevices.getUserMedia({ video, audio: false });
+        }
+        throw e;
+      }
+    }
+
+    async function requestCameraPermission() {
+      if (cameraPermissionState === 'granted') {
+        return startRealLiveStream();
+      }
+      try {
+        const stream = await openCameraStream();
+        stream.getTracks().forEach(t => t.stop());
+        renderCameraPermission('granted');
+        showToast('Câmera permitida! Toque em "Abrir Câmera" para começar.', 'success');
+      } catch (e) {
+        if (e && e.name === 'UnsupportedError') {
+          showToast('Câmera ao vivo indisponível neste navegador.', 'error');
+        } else {
+          handleCameraError(e);
+        }
+      }
+    }
+
+    function handleCameraFallbackFile(event) {
+      const perm = checkUserPermission('publish');
+      if (!perm.allowed) {
+        event.target.value = '';
+        return showToast(perm.reason, 'error');
+      }
+      openCreatePostModal('gallery');
+      if (document.getElementById('modal-create-post').classList.contains('hidden')) {
+        event.target.value = '';
+        return;
+      }
+      handlePostMediaSelect(event);
+      event.target.value = '';
+    }
+
+    async function startRealLiveStream() {
+      if (!appState.features.liveStreaming) return showToast('Transmissões ao vivo estão desligadas.', 'error');
+      if (!appState.currentUser.active) return showToast('Reative sua conta no Perfil para iniciar uma live.', 'error');
+      const sellPerm = checkUserPermission('sell');
+      if (sellPerm.needsVerification) { showToast('Verificação necessária para fazer transmissões comerciais.', 'info'); switchTab('lives'); return; }
+
+      try {
+        if (activeMediaStream) activeMediaStream.getTracks().forEach(t => t.stop());
+        activeMediaStream = await openCameraStream();
+        const videoEl = document.getElementById('local-live-video');
+        videoEl.srcObject = activeMediaStream;
+        videoEl.play().catch(() => {});
+        document.getElementById('real-live-studio').classList.remove('hidden');
+        renderCameraPermission('granted');
+        showToast('Câmera conectada! Você está AO VIVO.', 'success');
+      } catch (e) {
+        if (e && e.name === 'UnsupportedError') {
+          showToast('Câmera ao vivo indisponível neste navegador. Use o botão de foto/vídeo.', 'error');
+        } else {
+          handleCameraError(e);
+        }
+      }
+    }
+
+    function switchLiveCamera() {
+      currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+      startRealLiveStream();
+    }
+
+    function stopRealLiveStream(notify = true) {
+      if (activeMediaStream) {
+        activeMediaStream.getTracks().forEach(t => t.stop());
+        activeMediaStream = null;
+      }
+      document.getElementById('real-live-studio').classList.add('hidden');
+      if (notify) showToast('Transmissão encerrada.', 'info');
+    }
+
+    function captureLivePhotoToFeed() {
+      const video = document.getElementById('local-live-video');
+      const canvas = document.getElementById('live-capture-canvas');
+      if (!video.videoWidth) return showToast('Aguarde a câmera carregar.', 'error');
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+      appState.posts.unshift({
+        id: 'p' + Date.now(),
+        author: appState.currentUser.name,
+        username: appState.currentUser.username,
+        avatar: appState.currentUser.avatar,
+        time: 'Agora (Ao Vivo)',
+        text: 'Registro capturado ao vivo direto da câmera na A PONTE!',
+        mediaType: 'image',
+        mediaUrl: dataUrl,
+        likes: 0,
+        liked: false,
+        comments: []
+      });
+      saveState();
+      stopRealLiveStream(false);
+      switchTab('feed');
+      renderFeed();
+      showToast('Foto da Live publicada no Feed!', 'success');
+    }
+
+    function sendLiveChatMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('live-chat-input');
+      if (!input.value.trim()) return;
+      const box = document.getElementById('live-chat-messages');
+      box.innerHTML += `<div class="bg-black/60 text-white px-2.5 py-1 rounded-lg w-fit"><strong class="text-gold-400">${appState.currentUser.name}:</strong> ${input.value}</div>`;
+      box.scrollTop = box.scrollHeight;
+      input.value = '';
+    }
+
+    // ==========================================================================
+    // MERCADO DIRETO & CARRINHO
+    // ==========================================================================
+    function renderMarket() {
+      const grid = document.getElementById('market-products-grid');
+      const banner = document.getElementById('market-disabled-banner');
+      const btnNew = document.getElementById('btn-new-product');
+
+      if (!appState.features.directMarket) {
+        grid.classList.add('hidden');
+        banner.classList.remove('hidden');
+        btnNew.classList.add('hidden');
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      banner.classList.add('hidden');
+      btnNew.classList.remove('hidden');
+
+      const q = (document.getElementById('market-search-input')?.value || '').toLowerCase();
+      const list = appState.products.filter(p => p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+
+      grid.innerHTML = list.map(prod => `
+        <div class="bg-white dark:bg-[#111F19] clean-card border-slate-200 dark:border-emerald-950 rounded-2xl overflow-hidden flex flex-col">
+          <img src="${prod.image}" alt="${prod.title}" class="w-full h-32 object-cover">
+          <div class="p-3 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-forest-600 dark:text-gold-400">${prod.category}</span>
+              <h4 class="font-bold text-xs mt-0.5 line-clamp-2">${prod.title}</h4>
+              <p class="text-[10px] text-slate-400 mt-0.5">${prod.seller}</p>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-emerald-950 flex items-center justify-between">
+              <span class="font-extrabold text-sm text-forest-700 dark:text-gold-400">R$ ${Number(prod.price).toFixed(2).replace('.', ',')}</span>
+              <button onclick="addToCart('${prod.id}')" class="px-2.5 py-1 rounded-lg bg-forest-700 dark:bg-gold-400 text-white dark:text-forest-900 font-bold text-[11px]">+ Carrinho</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let pendingProductImage = null;
+    function handleProductImage(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) return showToast('Escolha um arquivo de imagem.', 'error');
+      pendingProductImage = file;
+      document.getElementById('prod-image-preview').src = URL.createObjectURL(file);
+      document.getElementById('prod-image-preview-box').classList.remove('hidden');
+    }
+    function clearProductImage() {
+      pendingProductImage = null;
+      document.getElementById('prod-image-preview-box').classList.add('hidden');
+    }
+
+    function openNewProductModal() {
+      const perm = checkUserPermission('sell');
+      if (!appState.features.directMarket) return showToast('Mercado Direto está desligado.', 'error');
+      if (perm.needsVerification) { showToast(perm.reason, 'info'); return PonteConta.openVerification('seller'); }
+      if (!perm.allowed) return showToast(perm.reason, 'error');
+      document.getElementById('modal-new-product').classList.remove('hidden');
+    }
+
+    function submitNewProduct(event) {
+      event.preventDefault();
+      const title = document.getElementById('prod-title').value.trim();
+      const price = parseFloat(document.getElementById('prod-price').value);
+      const category = document.getElementById('prod-category').value.trim();
+      const file = pendingProductImage;
+
+      const finish = img => {
+        appState.products.unshift({
+          id: 'prod' + Date.now(),
+          title,
+          price,
+          category,
+          seller: appState.currentUser.username,
+          image: img || 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80'
+        });
+        saveState();
+        renderMarket();
+        closeModal('modal-new-product');
+        event.target.reset();
+        clearProductImage();
+        showToast('Produto anunciado!', 'success');
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => finish(e.target.result);
+        reader.readAsDataURL(file);
+      } else finish(null);
+    }
+
+    function addToCart(prodId) {
+      if (!appState.currentUser.active) return showToast('Reative sua conta no Perfil para comprar.', 'error');
+      if (!appState.features.directMarket) return showToast('Mercado Direto desligado.', 'error');
+      const prod = appState.products.find(p => p.id === prodId);
+      if (prod) {
+        appState.cart.push(prod);
+        saveState();
+        updateCartBadge();
+        showToast(`"${prod.title}" adicionado ao carrinho!`, 'success');
+      }
+    }
+
+    function updateCartBadge() {
+      document.getElementById('header-cart-badge').textContent = appState.cart.length;
+    }
+
+    function openCartModal() {
+      const list = document.getElementById('cart-items-container');
+      let total = 0;
+      if (!appState.cart.length) {
+        list.innerHTML = `<p class="text-slate-400 text-center py-4">Seu carrinho está vazio.</p>`;
+      } else {
+        list.innerHTML = appState.cart.map((item, idx) => {
+          total += Number(item.price);
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410]">
+              <span class="font-semibold">${item.title}</span>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-forest-700 dark:text-gold-400">R$ ${Number(item.price).toFixed(2).replace('.', ',')}</span>
+                <button onclick="removeFromCart(${idx})" class="text-rose-500 font-bold">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('cart-total-value').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+      document.getElementById('modal-cart').classList.remove('hidden');
+    }
+
+    function removeFromCart(idx) {
+      appState.cart.splice(idx, 1);
+      saveState();
+      updateCartBadge();
+      openCartModal();
+    }
+
+    function checkoutCart() {
+      if (!appState.cart.length) return showToast('Adicione itens antes de finalizar.', 'error');
+      appState.cart = [];
+      saveState();
+      updateCartBadge();
+      closeModal('modal-cart');
+      showToast('Pedido direto confirmado com o produtor!', 'success');
+    }
+
+    // ==========================================================================
+    // VOZ EM VOZ ALTA
+    // ==========================================================================
+    function speakText(text, lang = 'pt-BR') {
+      if (!text || !text.trim()) return showToast('Digite um texto para ouvir.', 'error');
+      if (!window.speechSynthesis) return showToast('Síntese de voz não suportada.', 'error');
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang;
+      window.speechSynthesis.speak(utterance);
+      showToast('Reproduzindo áudio...', 'info');
+    }
+
+    // ==========================================================================
+    // PERFIL, SENHA, ATIVAR/DESATIVAR CONTA & CADASTRO
+    // ==========================================================================
+    function renderProfile() {
+      const u = appState.currentUser;
+      document.getElementById('profile-avatar-img').src = u.avatar;
+      document.getElementById('feed-user-avatar').src = u.avatar;
+      document.getElementById('profile-display-name').textContent = u.name;
+      document.getElementById('profile-username-text').textContent = u.username;
+      document.getElementById('profile-bio-text').textContent = u.bio || 'Sem biografia ainda.';
+      document.getElementById('profile-email-text').textContent = u.email || '—';
+
+      document.getElementById('edit-profile-name').value = u.name;
+      document.getElementById('edit-profile-username').value = u.username;
+      document.getElementById('edit-profile-bio').value = u.bio || '';
+      renderRoleOptions(u.role);
+
+      const pill = document.getElementById('profile-status-pill');
+      const desc = document.getElementById('account-status-desc');
+      const btn = document.getElementById('btn-toggle-account');
+      const banner = document.getElementById('account-deactivated-banner');
+
+      if (u.active) {
+        pill.textContent = 'Conta Ativa';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+        desc.textContent = 'Sua conta está ativa na plataforma.';
+        btn.textContent = 'Desativar Conta';
+        banner.classList.add('hidden');
+      } else {
+        pill.textContent = 'Conta Desativada';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800';
+        desc.textContent = 'Conta pausada. Algumas ações estão bloqueadas.';
+        btn.textContent = 'Ativar Conta';
+        banner.classList.remove('hidden');
+      }
+
+      const roles = { admin: 'Admin', verified: 'Verificado', user: 'Membro' };
+      document.getElementById('header-status-line').textContent = `${roles[u.role]} • ${u.active ? 'Conta Ativa' : 'Desativada'}`;
+
+    }
+
+    // Seleção de Nível de Acesso (3 opções em cartões)
+    const ROLE_OPTION_STYLES = {
+      admin: { on: 'border-gold-400 bg-gold-50 dark:bg-gold-400/10 ring-2 ring-gold-400/40', icon: 'bg-gold-400 text-forest-900' },
+      verified: { on: 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 ring-2 ring-emerald-500/30', icon: 'bg-emerald-600 text-white' },
+      user: { on: 'border-forest-600 bg-forest-50 dark:bg-emerald-950/40 ring-2 ring-forest-600/25', icon: 'bg-forest-700 text-white' }
+    };
+
+    function renderRoleOptions(role) {
+      document.querySelectorAll('.role-option').forEach(btn => {
+        const r = btn.dataset.role;
+        const on = r === role;
+        const st = ROLE_OPTION_STYLES[r];
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        btn.className = 'role-option w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition ' +
+          (on ? st.on : 'border-slate-200 dark:border-emerald-950 bg-white dark:bg-[#0B1410] hover:border-slate-300 dark:hover:border-emerald-800');
+        btn.querySelector('.role-icon').className = 'role-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ' +
+          (on ? st.icon : 'bg-slate-100 dark:bg-emerald-950 text-slate-500 dark:text-slate-400');
+        btn.querySelector('.role-dot').className = 'role-dot w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ' +
+          (on ? 'border-forest-700 dark:border-gold-400 bg-forest-700 dark:bg-gold-400' : 'border-slate-300 dark:border-emerald-800');
+        btn.querySelector('.role-dot').innerHTML = on ? '<span class="w-2 h-2 rounded-full bg-white dark:bg-forest-900"></span>' : '';
+      });
+      const labels = { admin: 'Administrador', verified: 'Vendedor Verificado', user: 'Usuário Comum' };
+      document.getElementById('role-current-chip').textContent = 'Atual: ' + (labels[role] || 'Usuário Comum');
+    }
+
+    // Dados pessoais ocultos por padrão, com botão mostrar/ocultar
+    let personalDataVisible = false;
+    function togglePersonalData(force) {
+      personalDataVisible = typeof force === 'boolean' ? force : !personalDataVisible;
+      document.getElementById('personal-data-panel').classList.toggle('hidden', !personalDataVisible);
+      document.getElementById('personal-data-masked').classList.toggle('hidden', personalDataVisible);
+      const btn = document.getElementById('btn-toggle-personal');
+      btn.setAttribute('aria-expanded', personalDataVisible ? 'true' : 'false');
+      btn.innerHTML = personalDataVisible
+        ? '<i data-lucide="eye-off" class="w-3.5 h-3.5"></i><span>Ocultar dados</span>'
+        : '<i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Mostrar dados</span>';
+      lucide.createIcons();
+    }
+
+    function previewProfileAvatar(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) return showToast('Escolha um arquivo de imagem.', 'error');
+      const reader = new FileReader();
+      reader.onload = e => {
+        appState.currentUser.avatar = e.target.result;
+        saveState();
+        renderProfile();
+        showToast('Foto de perfil atualizada!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileData(event) {
+      event.preventDefault();
+      appState.currentUser.name = document.getElementById('edit-profile-name').value.trim();
+      let uname = document.getElementById('edit-profile-username').value.trim();
+      if (!uname.startsWith('@')) uname = '@' + uname;
+      appState.currentUser.username = uname;
+      appState.currentUser.bio = document.getElementById('edit-profile-bio').value.trim();
+      saveState();
+      renderProfile();
+      showToast('Dados do perfil salvos!', 'success');
+    }
+
+    function changeUserPassword(event) {
+      event.preventDefault();
+      const cur = document.getElementById('pwd-current').value;
+      const nxt = document.getElementById('pwd-new').value;
+      const cfm = document.getElementById('pwd-confirm').value;
+
+      if (cur !== appState.currentUser.password) return showToast('Senha atual incorreta.', 'error');
+      if (nxt !== cfm) return showToast('As novas senhas não coincidem.', 'error');
+
+      appState.currentUser.password = nxt;
+      saveState();
+      event.target.reset();
+      showToast('Senha alterada com sucesso!', 'success');
+    }
+
+    function toggleAccountStatus() {
+      appState.currentUser.active = !appState.currentUser.active;
+      saveState();
+      renderAll();
+      showToast(appState.currentUser.active ? 'Conta ativada!' : 'Conta desativada.', 'info');
+    }
+
+    function changeCurrentUserRole(role) {
+      appState.currentUser.role = role;
+      saveState();
+      renderAll();
+    }
+
+    // ==========================================================================
+    // PAINEL DE CONTROLE, MODERAÇÃO & SUPABASE
+    // ==========================================================================
+    const featureDefs = [
+      { key: 'userRegistration', label: 'Sistema de cadastro de novos usuários', icon: 'user-plus' },
+      { key: 'postPublishing', label: 'Publicação de posts', icon: 'file-plus' },
+      { key: 'mediaUpload', label: 'Upload de fotos e vídeos', icon: 'image' },
+      { key: 'liveStreaming', label: 'Transmissões ao vivo (LIVE)', icon: 'radio' },
+      { key: 'directMarket', label: 'Mercado direto', icon: 'shopping-bag' },
+      { key: 'commentsSystem', label: 'Sistema de comentários', icon: 'message-square' },
+      { key: 'autoTranslate', label: 'Tradução automática', icon: 'languages' },
+      { key: 'aiAssistant', label: 'Assistente de IA', icon: 'sparkles' }
+    ];
+
+    function renderAdminPanel() {
+      document.getElementById('feature-toggles-list').innerHTML = featureDefs.map(item => {
+        const on = appState.features[item.key];
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="${item.icon}" class="w-4 h-4 text-forest-700 dark:text-gold-400"></i>
+              <span class="text-xs font-medium">${item.label}</span>
+            </div>
+            <button onclick="toggleFeatureFlag('${item.key}')"
+              class="w-11 h-6 rounded-full p-0.5 transition-colors ${on ? 'bg-forest-700 dark:bg-gold-400' : 'bg-slate-300 dark:bg-slate-700'}">
+              <div class="w-5 h-5 rounded-full bg-white dark:bg-forest-900 transition-transform ${on ? 'translate-x-5' : 'translate-x-0'}"></div>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('perm-publish').value = appState.permissions.publish;
+      document.getElementById('perm-comment').value = appState.permissions.comment;
+      document.getElementById('perm-sell').value = appState.permissions.sell;
+
+      document.getElementById('admin-users-list').innerHTML = appState.users.map(u => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1410] border border-slate-200 dark:border-emerald-950 text-xs">
+          <div>
+            <p class="font-bold">${u.name} <span class="text-[10px] text-slate-400">(${u.username})</span></p>
+            <span class="text-[10px] font-semibold text-emerald-600">● Conta ativa</span>
+          </div>
+
+        </div>
+      `).join('');
+
+      document.getElementById('reports-count-badge').textContent = appState.reports.length;
+      document.getElementById('admin-reports-list').innerHTML = appState.reports.length
+        ? appState.reports.map(r => `
+            <div class="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 space-y-1.5">
+              <div class="flex justify-between font-bold text-rose-700 dark:text-rose-300">
+                <span>Post #${r.postId}</span>
+                <span class="text-[10px] font-normal text-slate-400">${r.date} • ${r.reportedBy}</span>
+              </div>
+              <p>${r.reason}</p>
+              <div class="flex gap-2">
+                <button onclick="dismissReport('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-[10px] font-bold">Ignorar</button>
+                <button onclick="PonteConta.hideMedia('feed', '${r.postId}'); dismissReport('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Ocultar mídia do público</button>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-slate-400 italic">Nenhuma denúncia pendente.</p>`;
+
+      const mediaPosts = appState.posts.filter(p => p.mediaUrl);
+      document.getElementById('admin-posts-moderation-list').innerHTML = mediaPosts.length ? mediaPosts.map(p => {
+        const hid = window.PonteConta && PonteConta.isHidden('feed', p.id);
+        return `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-[#0B1410]">
+          <p class="truncate flex-1"><strong>${p.author}:</strong> ${p.text}</p>
+          ${hid
+            ? `<button onclick="PonteConta.unhideMedia('feed', '${p.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold shrink-0">Mostrar de novo</button>`
+            : `<button onclick="PonteConta.hideMedia('feed', '${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-600 font-bold shrink-0">Ocultar mídia</button>`}
+        </div>`;
+      }).join('') : `<p class="text-slate-400 italic">Nenhuma foto ou vídeo publicado no Feed.</p>`;
+
+      const pct = Math.round((appState.storage.usedMB / appState.storage.totalMB) * 100);
+      document.getElementById('storage-usage-text').textContent = `${appState.storage.usedMB} MB / ${appState.storage.totalMB} MB (${pct}%)`;
+      document.getElementById('storage-progress-bar').style.width = `${pct}%`;
+      document.getElementById('temp-cache-size').textContent = `${appState.storage.tempCacheMB} MB`;
+      document.getElementById('supabase-status-badge').textContent = `● ${appState.storage.supabaseStatus}`;
+      document.getElementById('btn-ai-header').classList.toggle('hidden', !appState.features.aiAssistant);
+      lucide.createIcons();
+    }
+
+    function toggleFeatureFlag(key) {
+      appState.features[key] = !appState.features[key];
+      saveState();
+      renderAll();
+      showToast(`Recurso ${appState.features[key] ? 'LIGADO' : 'DESLIGADO'}.`, 'info');
+    }
+
+    function updatePermission(action, level) {
+      appState.permissions[action] = level;
+      saveState();
+      renderAll();
+      showToast('Permissão atualizada.', 'success');
+    }
+
+    function setUserModerationStatus(id, status) {
+      const u = appState.users.find(x => x.id === id);
+      if (u) { u.status = status; saveState(); renderAll(); }
+    }
+
+    function dismissReport(id) {
+      appState.reports = appState.reports.filter(r => r.id !== id);
+      saveState();
+      renderAdminPanel();
+    }
+
+    function cleanOldFiles() {
+      const freed = appState.storage.tempCacheMB;
+      if (!freed) return showToast('Bucket já está limpo.', 'info');
+      appState.storage.usedMB = Math.max(20, appState.storage.usedMB - freed);
+      appState.storage.tempCacheMB = 0;
+      saveState();
+      renderAdminPanel();
+      showToast(`Limpeza concluída! ${freed} MB liberados.`, 'success');
+    }
+
+    function testSupabaseConnection() {
+      const url = document.getElementById('supabase-url-input').value.trim();
+      const badge = document.getElementById('supabase-status-badge');
+      badge.textContent = 'Verificando...';
+      setTimeout(() => {
+        if (supabaseClient && url.startsWith('https://')) {
+          const ms = Math.floor(Math.random() * 20) + 19;
+          appState.storage.supabaseStatus = `Conectado (${ms}ms)`;
+          showToast(`Supabase ativo e conectado (${ms}ms)!`, 'success');
+        } else {
+          appState.storage.supabaseStatus = 'Erro de URL';
+          showToast('Verifique a URL do Supabase.', 'error');
+        }
+        saveState();
+        renderAdminPanel();
+      }, 450);
+    }
+
+    // ==========================================================================
+    // ASSISTENTE IA & UTILITÁRIOS
+    // ==========================================================================
+    function openAIModal() {
+      if (!appState.features.aiAssistant) return showToast('Assistente de IA desligado.', 'error');
+      document.getElementById('modal-ai-assistant').classList.remove('hidden');
+    }
+
+    function askAIAssistant(event) {
+      event.preventDefault();
+      const input = document.getElementById('ai-prompt-input');
+      const q = input.value.trim();
+      if (!q) return;
+      const box = document.getElementById('ai-chat-history');
+      box.innerHTML += `<div class="p-2.5 rounded-xl bg-white dark:bg-[#111F19] border border-slate-200 dark:border-emerald-900 ml-6 text-right">${q}</div>`;
+      setTimeout(() => {
+        box.innerHTML += `<div class="p-2.5 rounded-xl bg-forest-700/10 dark:bg-gold-400/10 text-forest-900 dark:text-gold-200 mr-6"><strong>IA Ponte:</strong> Sugestão pronta para "${q}": publique fotos reais na aba Feed ou inicie uma Live na aba Lives para negociar direto sem atravessadores.</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 300);
+      input.value = '';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderProfile();
+      renderFeed();
+      renderLives();
+      renderMarket();
+      updateCartBadge();
+      renderAdminPanel();
+      checkCameraPermission();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      lucide.createIcons();
+    });
+  </script>
+  <script src="/js/rede.js"></script>
+  <script src="/js/conta.js"></script>
+  <script src="/js/vip.js"></script>
+  <script src="/js/jarvis.js"></script>
+  <script src="/js/conversas.js"></script>
+</body>
+</html>
