@@ -230,6 +230,33 @@ export const notifications = pgTable(
   (t) => [index("notifications_account_idx").on(t.accountId)]
 );
 
+// Atendimento dentro do app: chamados por conta e mensagens da equipe de suporte.
+export const supportTickets = pgTable(
+  "support_tickets",
+  {
+    id: serial().primaryKey(),
+    accountId: integer("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+    subject: text().notNull(),
+    status: text().notNull().default("open"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("support_tickets_account_updated_idx").on(t.accountId, t.updatedAt), index("support_tickets_status_updated_idx").on(t.status, t.updatedAt)]
+);
+
+export const supportMessages = pgTable(
+  "support_messages",
+  {
+    id: serial().primaryKey(),
+    ticketId: integer("ticket_id").notNull().references(() => supportTickets.id, { onDelete: "cascade" }),
+    authorId: integer("author_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+    authorRole: text("author_role").notNull().default("user"),
+    message: text().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("support_messages_ticket_idx").on(t.ticketId, t.id)]
+);
+
 // ---------------------------------------------------------------------------
 // Meus Arquivos (conteúdo no Netlify Blobs, store "ponte-arquivos")
 // ---------------------------------------------------------------------------

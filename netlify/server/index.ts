@@ -7,6 +7,7 @@ import { db, accounts, sessions, verifications, hiddenMedia, socialProfiles, sto
 import { HttpError, json, body, str, validSocialToken, sha256 } from "./http.js";
 import { socialRoute, desabafe, assistente } from "./social.js";
 import { conversasRoute } from "./conversas.js";
+import { supportRoute } from "./support.js";
 import { bearer, requireAccount, requireAdmin, type Account } from "./auth.js";
 import { vipRoute, notify, adminIds, VIP_DAYS, VIP_PRICE_CENTS, PREMIO_DAYS, PREMIO_PRICE_CENTS } from "./vip.js";
 
@@ -438,6 +439,8 @@ async function route(req: Request): Promise<Response> {
   if (m === "GET" && path === "/moderation/hidden") return hiddenList();
   if (m === "POST" && path === "/desabafe") return desabafe(req);
   if (m === "POST" && path === "/assistente") return assistente(req);
+  const supportRes = await supportRoute(req, path);
+  if (supportRes) return supportRes;
   const vipRes = await vipRoute(req, path, url);
   if (vipRes) return vipRes;
   if (path === "/social/dm" || path.startsWith("/social/dm/")) {
